@@ -1,54 +1,53 @@
 import streamlit as st
 import random
 import time
+import urllib.parse
 from datetime import datetime
 
 # ---------------- CONFIG ----------------
 TOTAL_ROUNDS = 5
-ENCODING_SECONDS = 6
-INTERFERENCE_SECONDS = 25
+ENCODING_SECONDS = 12
 MIN_ITEMS = 3
 MAX_ITEMS = 5
 
 # ---------------- THEMED CONTENT WITH IMAGES ----------------
 # Replace the "img" URLs with your own Hong Kong photos later.
-# Use direct image links (ending in .jpg / .png) for best results.
 HK_THEMES = {
     "食物": {
         "recall_prompt": "頭先你食咗啲咩？",
         "banner_emoji": "🍞",
         "items": [
-            {"name": "菠蘿油",   "img": "https://placehold.co/200x200/FFF3E0/333?text=菠蘿油"},
-            {"name": "蛋撻",     "img": "https://placehold.co/200x200/FFF3E0/333?text=蛋撻"},
-            {"name": "絲襪奶茶", "img": "https://placehold.co/200x200/FFF3E0/333?text=絲襪奶茶"},
-            {"name": "西多士",   "img": "https://placehold.co/200x200/FFF3E0/333?text=西多士"},
-            {"name": "燒賣",     "img": "https://placehold.co/200x200/FFF3E0/333?text=燒賣"},
-            {"name": "魚蛋",     "img": "https://placehold.co/200x200/FFF3E0/333?text=魚蛋"},
-            {"name": "雞蛋仔",   "img": "https://placehold.co/200x200/FFF3E0/333?text=雞蛋仔"},
+            {"name": "菠蘿油",   "img": "https://placehold.co/300x300/FFF3E0/333?text=菠蘿油"},
+            {"name": "蛋撻",     "img": "https://placehold.co/300x300/FFF3E0/333?text=蛋撻"},
+            {"name": "絲襪奶茶", "img": "https://placehold.co/300x300/FFF3E0/333?text=絲襪奶茶"},
+            {"name": "西多士",   "img": "https://placehold.co/300x300/FFF3E0/333?text=西多士"},
+            {"name": "燒賣",     "img": "https://placehold.co/300x300/FFF3E0/333?text=燒賣"},
+            {"name": "魚蛋",     "img": "https://placehold.co/300x300/FFF3E0/333?text=魚蛋"},
+            {"name": "雞蛋仔",   "img": "https://placehold.co/300x300/FFF3E0/333?text=雞蛋仔"},
         ],
     },
     "物件": {
         "recall_prompt": "頭先你見到啲咩物件？",
         "banner_emoji": "🛍️",
         "items": [
-            {"name": "紅白藍袋", "img": "https://placehold.co/200x200/E3F2FD/333?text=紅白藍袋"},
-            {"name": "電車",     "img": "https://placehold.co/200x200/E3F2FD/333?text=電車"},
-            {"name": "雪糕車",   "img": "https://placehold.co/200x200/E3F2FD/333?text=雪糕車"},
-            {"name": "麻雀",     "img": "https://placehold.co/200x200/E3F2FD/333?text=麻雀"},
-            {"name": "月餅盒",   "img": "https://placehold.co/200x200/E3F2FD/333?text=月餅盒"},
-            {"name": "風車",     "img": "https://placehold.co/200x200/E3F2FD/333?text=風車"},
+            {"name": "紅白藍袋", "img": "https://placehold.co/300x300/E3F2FD/333?text=紅白藍袋"},
+            {"name": "電車",     "img": "https://placehold.co/300x300/E3F2FD/333?text=電車"},
+            {"name": "雪糕車",   "img": "https://placehold.co/300x300/E3F2FD/333?text=雪糕車"},
+            {"name": "麻雀",     "img": "https://placehold.co/300x300/E3F2FD/333?text=麻雀"},
+            {"name": "月餅盒",   "img": "https://placehold.co/300x300/E3F2FD/333?text=月餅盒"},
+            {"name": "風車",     "img": "https://placehold.co/300x300/E3F2FD/333?text=風車"},
         ],
     },
     "地方": {
         "recall_prompt": "頭先我哋去咗邊度？",
         "banner_emoji": "🏙️",
         "items": [
-            {"name": "茶餐廳",   "img": "https://placehold.co/200x200/E8F5E9/333?text=茶餐廳"},
-            {"name": "冰室",     "img": "https://placehold.co/200x200/E8F5E9/333?text=冰室"},
-            {"name": "士多",     "img": "https://placehold.co/200x200/E8F5E9/333?text=士多"},
-            {"name": "天星小輪", "img": "https://placehold.co/200x200/E8F5E9/333?text=天星小輪"},
-            {"name": "大排檔",   "img": "https://placehold.co/200x200/E8F5E9/333?text=大排檔"},
-            {"name": "街市",     "img": "https://placehold.co/200x200/E8F5E9/333?text=街市"},
+            {"name": "茶餐廳",   "img": "https://placehold.co/300x300/E8F5E9/333?text=茶餐廳"},
+            {"name": "冰室",     "img": "https://placehold.co/300x300/E8F5E9/333?text=冰室"},
+            {"name": "士多",     "img": "https://placehold.co/300x300/E8F5E9/333?text=士多"},
+            {"name": "天星小輪", "img": "https://placehold.co/300x300/E8F5E9/333?text=天星小輪"},
+            {"name": "大排檔",   "img": "https://placehold.co/300x300/E8F5E9/333?text=大排檔"},
+            {"name": "街市",     "img": "https://placehold.co/300x300/E8F5E9/333?text=街市"},
         ],
     },
 }
@@ -61,6 +60,41 @@ INTERFERENCE_QUESTIONS = [
     {"q": "農曆新年會食咩？",         "options": ["月餅", "年糕", "糭"],   "ans": "年糕"},
     {"q": "香港邊樣交通工具係喺海行？","options": ["巴士", "地鐵", "渡海小輪"], "ans": "渡海小輪"},
 ]
+
+# ---------------- NARRATOR (Cantonese TTS via Google Translate) ----------------
+def narrate(text):
+    """Inject an <audio> tag that auto-plays Cantonese TTS. Also returns a replay button."""
+    encoded = urllib.parse.quote(text)
+    audio_url = (
+        "https://translate.google.com/translate_tts"
+        f"?ie=UTF-8&q={encoded}&tl=zh-TW&client=tw-ob"
+    )
+    st.markdown(
+        f"""
+        <audio autoplay>
+            <source src="{audio_url}" type="audio/mpeg">
+        </audio>
+        """,
+        unsafe_allow_html=True,
+    )
+
+def narrator_button(text, key, label="🔊 聽多次"):
+    """A visible button that plays the narration on demand (reliable fallback)."""
+    encoded = urllib.parse.quote(text)
+    audio_url = (
+        "https://translate.google.com/translate_tts"
+        f"?ie=UTF-8&q={encoded}&tl=zh-TW&client=tw-ob"
+    )
+    st.markdown(
+        f"""
+        <button onclick="new Audio('{audio_url}').play()"
+                style="font-size:18px; padding:8px 16px; border-radius:8px;
+                       background:#1976D2; color:white; border:none; cursor:pointer;">
+            {label}
+        </button>
+        """,
+        unsafe_allow_html=True,
+    )
 
 # ---------------- STATE ----------------
 def init_game():
@@ -76,6 +110,7 @@ def init_game():
         "start_time": None,
         "message": "",
         "seen_themes": [],
+        "narration_done": False,
     }
     for k, v in defaults.items():
         if k not in st.session_state:
@@ -119,6 +154,7 @@ def start_round():
     st.session_state.seen_themes.append(theme_key)
     st.session_state.items_to_remember = generate_items(theme_key, st.session_state.items_count)
     st.session_state.interference = pick_interference()
+    st.session_state.narration_done = False
     st.session_state.phase = "encoding"
 
 # ---------------- APP ----------------
@@ -146,7 +182,7 @@ if st.session_state.phase == "welcome":
     **玩法好簡單：**
     1. 會俾你睇幾張相，請記住佢哋。
     2. 然後答一條簡單問題（放鬆一下）。
-    3. 最後請你講返頭先見到嘅嘢。
+    3. 最後請你揀返頭先見到嘅嘢。
 
     總共玩 **5 關**，大約 **10 分鐘**。慢慢玩，唔使緊張 😊
     """)
@@ -164,23 +200,36 @@ elif st.session_state.phase == "encoding":
     theme = HK_THEMES[theme_key]
 
     st.markdown(
-        f"<div style='text-align:center; font-size:22px; padding:10px; "
+        f"<div style='text-align:center; font-size:26px; padding:12px; "
         f"background:#FFF8E1; border-radius:10px; margin-bottom:12px;'>"
         f"{theme['banner_emoji']} 第 {st.session_state.round_num} 關：{theme_key}篇</div>",
         unsafe_allow_html=True,
     )
-    st.write("請記住以下呢幾樣嘢：")
+    st.markdown(
+        "<p style='font-size:22px; font-weight:bold;'>請記住以下呢幾樣嘢：</p>",
+        unsafe_allow_html=True,
+    )
 
+    # Narrator: read out all item names once when items first appear
+    names_text = "、".join(it["name"] for it in st.session_state.items_to_remember)
+    if not st.session_state.narration_done:
+        narrate("請記住：" + names_text)
+        st.session_state.narration_done = True
+    narrator_button("請記住：" + names_text, "encoding")
+
+    # Display items with LARGE images and LARGE words
     items = st.session_state.items_to_remember
     cols = st.columns(len(items))
     for i, item in enumerate(items):
         with cols[i]:
             st.image(item["img"], use_column_width=True)
             st.markdown(
-                f"<div style='text-align:center; font-size:20px; font-weight:bold;'>{item['name']}</div>",
+                f"<div style='text-align:center; font-size:32px; font-weight:bold; "
+                f"margin-top:8px;'>{item['name']}</div>",
                 unsafe_allow_html=True,
             )
 
+    # Countdown timer
     placeholder = st.empty()
     for s in range(st.session_state.display_time, 0, -1):
         placeholder.info(f"⏱️ 仲有 {s} 秒…")
@@ -191,11 +240,22 @@ elif st.session_state.phase == "encoding":
 
 # ---------------- INTERFERENCE ----------------
 elif st.session_state.phase == "interference":
-    st.subheader("☕ 中場休息：答條輕鬆問題")
+    st.markdown(
+        "<p style='font-size:26px; font-weight:bold;'>☕ 中場休息：答條輕鬆問題</p>",
+        unsafe_allow_html=True,
+    )
     q = st.session_state.interference
-    st.write(q["q"])
+    st.markdown(f"<p style='font-size:22px;'>{q['q']}</p>", unsafe_allow_html=True)
 
-    choice = st.radio("請選擇：", q["options"], index=None, key=f"int_{st.session_state.round_num}")
+    # Narrator reads the question
+    narrate(q["q"])
+    narrator_button(q["q"], f"int_{st.session_state.round_num}")
+
+    # Tap-to-select options (no typing)
+    choice = st.radio(
+        "請選擇：", q["options"], index=None,
+        key=f"int_{st.session_state.round_num}",
+    )
 
     if st.button("遞交答案", type="primary", use_container_width=True):
         with st.spinner("準備下一題…"):
@@ -209,39 +269,62 @@ elif st.session_state.phase == "recall":
     theme = HK_THEMES[theme_key]
     prompt = theme["recall_prompt"]
 
-    st.subheader(f"🤔 {prompt}")
-    st.caption("可以自己打入去，或者喺右邊揀返都得。")
+    st.markdown(
+        f"<p style='font-size:28px; font-weight:bold;'>🤔 {prompt}</p>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        "<p style='font-size:20px;'>請揀返頭先見到嘅嘢：</p>",
+        unsafe_allow_html=True,
+    )
 
-    correct_names = [it["name"] for it in st.session_state.items_to_remember]
-    same_theme_pool = [it["name"] for it in theme["items"] if it["name"] not in correct_names]
+    # Narrator reads the prompt
+    narrate(prompt)
+    narrator_button(prompt, f"recall_{st.session_state.round_num}")
+
+    # Build picture+word options pool
+    correct_items = st.session_state.items_to_remember
+    correct_names = [it["name"] for it in correct_items]
+    same_theme_pool = [it for it in theme["items"] if it["name"] not in correct_names]
     distractors = random.sample(same_theme_pool, min(3, len(same_theme_pool)))
-    options_pool = correct_names + distractors
-    random.shuffle(options_pool)
+    options = correct_items + distractors
+    random.shuffle(options)
 
-    recall_key = f"recall_inputs_{st.session_state.round_num}"
+    # One tap-to-select per item slot (no typing)
+    recall_key = f"recall_{st.session_state.round_num}"
     user_answers = []
-
     for i in range(st.session_state.items_count):
-        st.write(f"**第 {i+1} 樣：**")
-        col1, col2 = st.columns([3, 2])
-        with col1:
-            typed = st.text_input(
-                "自己打", key=f"{recall_key}_text_{i}",
-                label_visibility="collapsed", placeholder="打入答案…"
-            )
-        with col2:
-            picked = st.selectbox(
-                "或者揀", ["(唔用揀選)"] + options_pool,
-                key=f"{recall_key}_sel_{i}", label_visibility="collapsed"
-            )
-        ans = typed.strip() if typed.strip() else (picked if picked != "(唔用揀選)" else "")
-        user_answers.append(ans)
+        st.markdown(
+            f"<p style='font-size:22px; font-weight:bold;'>第 {i+1} 樣：</p>",
+            unsafe_allow_html=True,
+        )
+        # Show options as big picture+word buttons in columns
+        cols = st.columns(len(options))
+        selected = st.session_state.get(f"{recall_key}_pick_{i}", None)
+        for j, opt in enumerate(options):
+            with cols[j]:
+                st.image(opt["img"], use_column_width=True)
+                if st.button(
+                    opt["name"],
+                    key=f"{recall_key}_btn_{i}_{j}",
+                    use_container_width=True,
+                ):
+                    st.session_state[f"{recall_key}_pick_{i}"] = opt["name"]
+                    selected = opt["name"]
+                if selected == opt["name"]:
+                    st.markdown(
+                        "<div style='text-align:center; font-size:20px; "
+                        "color:#2E7D32; font-weight:bold;'>✓ 已揀</div>",
+                        unsafe_allow_html=True,
+                    )
+        user_answers.append(selected)
 
+    st.write("")
     if st.button("對答案", type="primary", use_container_width=True):
         remaining = correct_names.copy()
         correct = 0
         for a in user_answers:
-            if a in remaining:
+            if a and a in remaining:
                 correct += 1
                 remaining.remove(a)
 
