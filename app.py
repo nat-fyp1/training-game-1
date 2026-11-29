@@ -2,14 +2,14 @@ import streamlit as st
 import random
 import time
 from datetime import datetime
-from streamlit_TTS import text_to_speech
+import streamlit.components.v1 as components
 
 # ---------------- CONFIG ----------------
 TOTAL_ROUNDS = 5
 ENCODING_SECONDS = 12
 MIN_ITEMS = 3
 MAX_ITEMS = 5
-TTS_LANG = "yue"   # Cantonese. Fallback: "zh-TW".
+TTS_LANG = "zh-HK"   # Cantonese (Hong Kong)
 
 # ---------------- GLOBAL STYLES (bigger + higher contrast) ----------------
 st.set_page_config(page_title="香港街坊記憶王", page_icon="🧠", layout="wide")
@@ -57,6 +57,18 @@ st.markdown("""
         color: #111 !important;
         font-weight: 700 !important;
     }
+    /* Checkbox labels bigger */
+    div[data-testid="stCheckbox"] label {
+        font-size: 32px !important;
+        font-weight: 800 !important;
+        color: #111 !important;
+        padding: 14px 18px !important;
+        border: 4px solid #333 !important;
+        border-radius: 14px !important;
+        background: #FFFFFF !important;
+        margin-bottom: 12px !important;
+        display: block !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -88,12 +100,25 @@ INTERFERENCE_QUESTIONS = [
     {"q": "香港邊樣交通工具係喺海行？","options": ["巴士", "地鐵", "渡海小輪"], "ans": "渡海小輪"},
 ]
 
-# ---------------- NARRATOR ----------------
+# ---------------- NARRATOR (browser built-in voice) ----------------
 def speak(text):
-    try:
-        text_to_speech(text, language=TTS_LANG)
-    except Exception:
-        st.caption("（語音暫時未能播放）")
+    """Use browser's built-in speech synthesis. No external packages needed."""
+    safe_text = text.replace("'", "\\'").replace("\n", " ")
+    js = f"""
+    <script>
+        (function() {{
+            if ('speechSynthesis' in window) {{
+                window.speechSynthesis.cancel();
+                var msg = new SpeechSynthesisUtterance('{safe_text}');
+                msg.lang = '{TTS_LANG}';
+                msg.rate = 0.85;
+                msg.pitch = 1.0;
+                window.speechSynthesis.speak(msg);
+            }}
+        }})();
+    </script>
+    """
+    components.html(js, height=0)
 
 # ---------------- STATE ----------------
 def init_game():
@@ -111,7 +136,6 @@ def init_game():
         "narration_done_round": None,
         "narration_done_int": None,
         "narration_done_recall": None,
-        "recall_selections": [],   # store per-round selections for recap
     }
     for k, v in defaults.items():
         if k not in st.session_state:
@@ -297,14 +321,13 @@ elif st.session_state.phase == "recall":
         unsafe_allow_html=True,
     )
 
-    # Build the option pool (words only, no pictures)
+    # Build the option pool (words only)
     correct_names = st.session_state.items_to_remember
     same_theme_pool = [it for it in theme["items"] if it not in correct_names]
     distractors = random.sample(same_theme_pool, min(3, len(same_theme_pool)))
     options = correct_names + distractors
     random.shuffle(options)
 
-    # Use checkboxes so multiple items can be selected
     selected_now = []
     cols = st.columns(2)
     for idx, opt in enumerate(options):
@@ -315,9 +338,6 @@ elif st.session_state.phase == "recall":
             )
             if checked:
                 selected_now.append(opt)
-
-    # Store selections for the summary
-    st.session_state.recall_selections = selected_now
 
     st.write("")
     if st.button("完成今關", type="primary", use_container_width=True):
@@ -331,7 +351,6 @@ elif st.session_state.phase == "recall":
         if st.session_state.round_num >= TOTAL_ROUNDS:
             st.session_state.phase = "summary"
         else:
-            # Adaptive difficulty: adjust item count based on how many were selected
             correct_count = len(set(selected_now) & set(st.session_state.items_to_remember))
             ratio = correct_count / len(st.session_state.items_to_remember) if st.session_state.items_to_remember else 0
             if ratio >= 0.8:
