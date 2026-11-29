@@ -161,6 +161,7 @@ def init_game():
         "start_time": None,
         "seen_themes": [],
         "encoding_start_ts": None,
+        "interference_start_ts": None,
         "recall_options": [],
         "narration_done_round": None,
         "narration_done_int": None,
@@ -207,7 +208,6 @@ def start_round():
 def build_recall_options(theme_key, correct_zh_names):
     pool = HK_THEMES[theme_key]["items"]
     same_theme_pool = [it for it in pool if it["zh"] not in correct_zh_names]
-    # Only 2 distractors added, keeping the list short
     distractors = random.sample(same_theme_pool, min(2, len(same_theme_pool)))
     correct_items = [it for it in pool if it["zh"] in correct_zh_names]
     options = correct_items + distractors
@@ -299,28 +299,23 @@ elif st.session_state.phase == "encoding":
                 unsafe_allow_html=True,
             )
 
-    # --- TIMER & GO BUTTON ---
-    timer_slot = st.empty()
+    # --- TIMER LOGIC ---
     elapsed_enc = time.time() - st.session_state.encoding_start_ts
     remaining = max(0, int(ENCODING_SECONDS - elapsed_enc))
 
+    # "Go" button — user can press this even before the timer runs out
+    if st.button("下一步 Next", key=f"go_enc_{st.session_state.round_num}", type="primary", use_container_width=True):
+        st.session_state.interference_start_ts = time.time() # Start the interference timer
+        st.session_state.phase = "interference"
+        st.rerun()
+
+    # Auto-advance if time is up
     if remaining > 0:
-        timer_slot.markdown(
-            f"<div style='text-align:center; font-size:38px; font-weight:800; "
-            f"color:#B71C1C; padding:14px;'>⏱️ 仲有 {remaining} 秒…</div>",
-            unsafe_allow_html=True,
-        )
-        
-        # "Go" button — user can press this even before the timer runs out
-        if st.button("下一步 Next", key=f"go_enc_{st.session_state.round_num}", type="primary", use_container_width=True):
-            timer_slot.empty()  # Clear timer immediately
-            st.session_state.phase = "interference"
-            st.rerun()
-            
+        # We don't show the timer, just wait 1 sec and re-run to check again
         time.sleep(1)
         st.rerun()
     else:
-        timer_slot.empty()  # Clear timer before advancing automatically
+        st.session_state.interference_start_ts = time.time() # Start the interference timer
         st.session_state.phase = "interference"
         st.rerun()
 
@@ -350,9 +345,20 @@ elif st.session_state.phase == "interference":
     option_labels = [f"{opt['emoji']} {opt['zh']} / {opt['en']}" for opt in q["options"]]
     st.radio("請選擇 Please choose：", option_labels, index=None, key=f"int_{st.session_state.round_num}")
 
-    if st.button("下一步 Next", type="primary", use_container_width=True):
-        st.session_state.phase = "recall"
+    # --- INTERFERENCE TIMER ---
+    # Base 5 seconds, +2 seconds per round
+    required_time = 5 + ((st.session_state.round_num - 1) * 2)
+    elapsed_int = time.time() - st.session_state.interference_start_ts
+    remaining_int = max(0, int(required_time - elapsed_int))
+
+    if remaining_int > 0:
+        st.info(f"⏱️ 請稍等… 仲有 {remaining_int} 秒先可以撳下一步。(Please wait {remaining_int}s before proceeding.)")
+        time.sleep(1)
         st.rerun()
+    else:
+        if st.button("下一步 Next", type="primary", use_container_width=True):
+            st.session_state.phase = "recall"
+            st.rerun()
 
 # ---------------- RECALL ----------------
 elif st.session_state.phase == "recall":
