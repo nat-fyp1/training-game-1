@@ -1,1 +1,122 @@
-
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>茶樓記憶 · Yum Cha Memory</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Nunito:wght@400;600;800&display=swap');
+:root{--paper:#f5efdf;--paper2:#ebe0cb;--ink:#3d3529;--jade:#587b68;--jade2:#dbe6d9;--red:#b35c48;--gold:#b38a4c;--line:#d4c5aa;--shadow:0 18px 45px #4b38201c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#fff9ed 0,#f3e9d6 62%,#e8dcc6 100%);color:var(--ink);font-family:'Nunito','Noto Serif TC',sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:radial-gradient(#8e6c42 0.7px,transparent .7px);background-size:9px 9px}
+.app{max-width:1000px;margin:0 auto;padding:26px 18px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:50%;background:var(--jade);display:grid;place-items:center;color:#fff;font-size:25px;box-shadow:0 5px 14px #42664f40}
+.brand h1{font-family:'Noto Serif TC',serif;font-size:23px;letter-spacing:2px;margin:0}
+.brand small{display:block;font-size:11px;letter-spacing:2.5px;color:#86765c;margin-top:2px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:12px;color:#75684f;background:#fff8edaa}
+.panel{background:#fff9efcc;border:1px solid #d7c8ae;border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.hero{padding:clamp(20px,5vw,42px);position:relative}
+.hero:after{content:"";position:absolute;right:28px;top:18px;font-size:70px;opacity:.09;content:"茶"}
+.kicker{color:var(--red);font-size:12px;font-weight:800;letter-spacing:2px}
+h2{font-family:'Noto Serif TC',serif;font-size:clamp(24px,4vw,35px);margin:8px 0 12px;line-height:1.4}
+p{line-height:1.75;margin:8px 0;color:#665a48}
+.steps{display:flex;gap:8px;margin:18px 0 26px}
+.step{flex:1;border-radius:99px;background:#e7dcc9;height:6px;overflow:hidden}
+.step.active{background:var(--jade)}
+.step.done{background:#9db59e}
+.btn{border:0;border-radius:999px;padding:12px 22px;font-weight:800;font-size:15px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.primary{background:var(--jade);color:white;box-shadow:0 5px 12px #587b6835}
+.secondary{background:#ede2d0;color:#66533a;border:1px solid #d8c6a8}
+.ghost{background:transparent;border:1px solid var(--line);color:#76664c}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.stage{min-height:370px;transition:opacity .28s,transform .28s}
+.stage.fade{opacity:0;transform:translateY(8px)}
+.foodgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:22px 0}
+.food{border:1.5px solid #dfd1ba;background:#fffdf7;border-radius:16px;padding:15px 10px;text-align:center;cursor:pointer;transition:.2s;user-select:none;touch-action:manipulation}
+.food:hover{transform:translateY(-3px);box-shadow:0 8px 18px #57432412}
+.food .emoji{font-size:43px;display:block;margin-bottom:8px}
+.food strong{display:block;font-size:15px}
+.food small{font-size:11px;color:#938369}
+.food.selected{border-color:var(--jade);background:var(--jade2);box-shadow:0 0 0 3px #587b681c}
+.memNote{display:inline-block;background:#f0e6d3;border-radius:12px;padding:10px 14px;font-size:13px;margin-top:8px;color:#6e5c40}
+.tea-layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+.tea-art{min-height:220px;background:linear-gradient(145deg,#e4ebdf,#f8f0df);border:1px solid #d5c8b0;border-radius:18px;display:grid;place-items:center;position:relative;overflow:hidden}
+.tea-art .big{font-size:100px;filter:drop-shadow(0 8px 5px #6a4b2422)}
+.steam{position:absolute;top:22px;left:48%;font-size:24px;opacity:.35;animation:steam 2s infinite ease-in-out}
+@keyframes steam{0%,100%{transform:translateY(10px);opacity:.15}50%{transform:translateY(-12px);opacity:.5}}
+.choice{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.choice button{background:#fffdf6;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);font-weight:700}
+.choice button.chosen{border-color:var(--jade);background:var(--jade2)}
+.tabletop{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.picktray,.basketarea{background:#f2e7d4;border-radius:18px;padding:16px;border:1px solid #d7c6a8}
+.picktray h3,.basketarea h3{margin:0 0 10px;font-family:'Noto Serif TC',serif}
+.options{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.option{border:1px solid #d4c4a8;border-radius:12px;background:#fffdf6;padding:10px 7px;cursor:grab;text-align:center;user-select:none;touch-action:manipulation}
+.option .emoji{font-size:30px;display:block}
+.option.used{opacity:.4;pointer-events:none}
+.steamer{min-height:215px;border:2px dashed #a98d60;border-radius:20px;background:linear-gradient(#e4d0ae,#c9a97b);padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;transition:.2s}
+.steamer.over{background:#d4e0d1;border-color:var(--jade)}
+.slot{min-height:75px;border-radius:12px;background:#f5e6ce88;border:1px solid #b79565;display:grid;place-items:center;text-align:center;font-size:12px;color:#786043;padding:5px}
+.slot .emoji{font-size:28px;display:block}
+.slot.filled{background:#f8f1e5;border-style:solid}
+.resultgrid{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.resultchip{padding:12px 16px;background:#f1e5d2;border-radius:14px}
+.toast{color:var(--jade);font-weight:800;margin-top:10px;min-height:24px}
+.small{font-size:12px;color:#897b63}
+footer{text-align:center;color:#9b8b72;font-size:11px;margin-top:18px;letter-spacing:1px}
+@media(max-width:650px){.tea-layout,.tabletop{grid-template-columns:1fr}.app{padding:16px 12px 32px}.brand h1{font-size:19px}.badge{font-size:10px}.stage{min-height:unset}.foodgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">茶</div><div><h1>茶樓記憶</h1><small>YUM CHA MEMORY</small></div></div>
+  <div class="badge">🫖 慢慢嚟 · 唔使急</div>
+</header>
+<div class="panel hero">
+  <div class="steps"><div class="step active" id="s1"></div><div class="step" id="s2"></div><div class="step" id="s3"></div></div>
+  <main id="stage" class="stage"></main>
+</div>
+<footer>一盅兩件 · 懷舊茶樓主題認知遊戲</footer>
+</div>
+<script>
+const stage=document.getElementById('stage');
+let chosen=[], remembered=[], roundStart=0, teaChoice='', rounds=[];
+const foods=[
+ {id:'siu',name:'燒賣',emoji:'🥟',sub:'黃金燒賣'},
+ {id:'har',name:'蝦餃',emoji:'🥠',sub:'晶瑩蝦餃'},
+ {id:'char',name:'叉燒包',emoji:'包',sub:'蜜汁叉燒包'},
+ {id:'tart',name:'蛋撻',emoji:'🥧',sub:'香滑蛋撻'},
+ {id:'fung',name:'鳳爪',emoji:'🍗',sub:'豉汁蒸鳳爪'},
+ {id:'roll',name:'腸粉',emoji:'🍥',sub:'鮮蝦腸粉'},
+ {id:'cake',name:'蘿蔔糕',emoji:'🍘',sub:'香煎蘿蔔糕'},
+ {id:'lotus',name:'糯米雞',emoji:'🍙',sub:'荷葉糯米雞'}
+];
+function steps(n){for(let i=1;i<=3;i++){let e=document.getElementById('s'+i);e.className='step '+(i<n?'done':i===n?'active':'')}}
+function transition(fn){stage.classList.add('fade');setTimeout(()=>{fn();stage.classList.remove('fade')},260)}
+function voice(t){try{if(!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='zh-HK';u.rate=.88; speechSynthesis.speak(u)}catch(e){}}
+function intro(){steps(1);stage.innerHTML=`<div class="kicker">歡迎入座</div><h2>今日飲茶，記住呢幾款點心。</h2><p>我哋一齊喺茶樓坐低，慢慢睇下有咩好食。稍後會請你回想頭先見過嘅點心，唔使擔心，盡力就好。</p><div style="font-size:clamp(42px,8vw,78px);text-align:center;margin:24px 0">🫖　🧺　🥢</div><div class="actions"><button class="btn primary" onclick="beginMem()">入座開始　→</button></div>`}
+function beginMem(){chosen=[];remembered=foods.slice().sort(()=>Math.random()-.5).slice(0,4);roundStart=Date.now();memPhase()}
+function memPhase(){steps(1);stage.innerHTML=`<div class="kicker">第一部分 · 記憶</div><h2>望一望枱面有咩點心</h2><p>請記住下面呢 ${remembered.length} 款點心。睇幾耐都得，準備好就撳「記好喇」。</p><div class="foodgrid">${remembered.map(f=>`<div class="food"><span class="emoji">${f.emoji}</span><strong>${f.name}</strong><small>${f.sub}</small></div>`).join('')}</div><div class="memNote">💡 可以慢慢睇，唔需要趕時間。</div><div class="actions"><button class="btn primary" onclick="startDelay()">記好喇，飲杯茶　→</button></div>`}
+function startDelay(){transition(delayPhase)}
+function delayPhase(){steps(2);stage.innerHTML=`<div class="kicker">第二部分 · 飲茶小休</div><h2>飲杯茶，傾兩句先。</h2><p>飲茶之前，你通常會揀咩茶？</p><div class="tea-layout"><div class="tea-art"><div class="steam">〰　〰</div><div class="big">🫖</div></div><div><div class="choice" id="teaChoices"><button onclick="selectTea(this,'普洱')">普洱</button><button onclick="selectTea(this,'香片')">香片</button><button onclick="selectTea(this,'菊普')">菊普</button><button onclick="selectTea(this,'鐵觀音')">鐵觀音</button></div><p class="small">揀一款你鍾意嘅茶就可以繼續。</p></div><div class="actions"><button class="btn primary" id="teaNext" disabled onclick="nostalgia()">繼續　→</button></div>`}
+function selectTea(btn,val){teaChoice=val;document.querySelectorAll('#teaChoices button').forEach(b=>b.classList.remove('chosen'));btn.classList.add('chosen');document.getElementById('teaNext').disabled=false;document.getElementById('teaNext').style.opacity=1}
+function nostalgia(){transition(()=>{stage.innerHTML=`<div class="kicker">茶樓小話題</div><h2>以前茶樓，點樣知道有咩點心？</h2><p>有啲茶樓師傅會推住點心車，客人可以望住車上嘅點心，揀自己想食嘅嘢。</p><div class="tea-layout"><div class="tea-art"><div class="big">🛒🥢</div></div><div><p>你有冇見過或者聽過「點心車」？</p><div class="choice" id="nostChoices"><button onclick="nostPick(this)">有呀</button><button onclick="nostPick(this)">聽過但未見過</button><button onclick="nostPick(this)">唔太清楚</button></div><div class="toast" id="nostToast"></div></div></div><div class="actions"><button class="btn primary" id="nostNext" disabled onclick="recallPhase()">準備好喇　→</button></div>`})}
+function nostPick(btn){document.querySelectorAll('#nostChoices button').forEach(b=>b.classList.remove('chosen'));btn.classList.add('chosen');document.getElementById('nostNext').disabled=false}
+function recallPhase(){transition(()=>{steps(3);chosen=[];let pool=foods.slice().sort(()=>Math.random()-.5);stage.innerHTML=`<div class="kicker">第三部分 · 回想</div><h2>幫我將記得嘅點心放返入蒸籠</h2><p>拖曳點心入蒸籠；手機可以直接點選點心，再點蒸籠空格。放錯咗可以再拎走，慢慢嚟。</p><div class="tabletop"><div class="picktray"><h3>點心選擇</h3><div class="options">${pool.map(f=>`<div class="option" draggable="true" data-id="${f.id}" onclick="tapFood('${f.id}')" ondragstart="dragFood(event,'${f.id}')"><span class="emoji">${f.emoji}</span>${f.name}</div>`).join('')}</div></div><div class="basketarea"><h3>竹蒸籠 · 記憶位置</h3><div class="steamer" id="steamer">${Array.from({length:4},(_,i)=>`<div class="slot" data-slot="${i}">放入點心</div>`).join('')}</div><div class="toast" id="recallToast">已放入 <span id="placedCount">0</span> / 4 款</div></div></div><div class="actions"><button class="btn secondary" onclick="undoLast()">拎走最後一款</button><button class="btn primary" onclick="finishRound()">完成蒸籠　→</button></div>`;setupDrag()})}
+let draggingId=null,selectedId=null;
+function tapFood(id){selectedId=id;document.querySelectorAll('.option').forEach(o=>o.style.outline=o.dataset.id===id?'3px solid #587b68':'none');}
+function dragFood(e,id){draggingId=id;e.dataTransfer.setData('text/plain',id)}
+function setupDrag(){const box=document.getElementById('steamer');box.addEventListener('dragover',e=>{e.preventDefault();box.classList.add('over')});box.addEventListener('dragleave',()=>box.classList.remove('over'));box.addEventListener('drop',e=>{e.preventDefault();box.classList.remove('over');addFood(e.dataTransfer.getData('text/plain')||draggingId)});box.querySelectorAll('.slot').forEach(s=>s.addEventListener('click',()=>{if(selectedId)addFood(selectedId)}))}
+function addFood(id){if(!id||chosen.length>=4||chosen.some(x=>x.id===id))return;let f=foods.find(x=>x.id===id);if(!f)return;chosen.push(f);selectedId=null;renderSlots();document.querySelectorAll('.option').forEach(o=>{if(o.dataset.id===id)o.classList.add('used');o.style.outline='none'});document.getElementById('placedCount').textContent=chosen.length;document.getElementById('recallToast').textContent=`已放入 ${chosen.length} / 4 款`;voice(`放好${f.name}`)}
+function renderSlots(){document.querySelectorAll('.slot').forEach((s,i)=>{let f=chosen[i];s.className='slot'+(f?' filled':'');s.innerHTML=f?`<span class="emoji">${f.emoji}</span>${f.name}`:'放入點心'})}
+function undoLast(){let f=chosen.pop();if(!f)return;renderSlots();document.querySelectorAll('.option').forEach(o=>{if(o.dataset.id===f.id)o.classList.remove('used')});document.getElementById('placedCount').textContent=chosen.length;document.getElementById('recallToast').textContent=`已放入 ${chosen.length} / 4 款`}
+function finishRound(){let correct=chosen.filter(x=>remembered.some(r=>r.id===x.id)).length;let exact=chosen.length===remembered.length&&correct===remembered.length&&chosen.every(x=>remembered.some(r=>r.id===x.id));let elapsed=Math.round((Date.now()-roundStart)/1000);rounds.push({correct,elapsed,chosen:chosen.map(f=>f.name)});transition(()=>{stage.innerHTML=`<div class="kicker">完成 · 多謝你一齊飲茶</div><h2>${exact?'好叻呀，全部都記得！':'完成喇，做得好！'}</h2><p>呢個遊戲唔係考試，唔需要追求完美。多謝你耐心完成今日嘅茶樓小聚。</p><div class="resultgrid"><div class="resultchip">🧠 記得 <strong>${correct}</strong> / 4 款</div><div class="resultchip">⏱️ 完成時間 <strong>${elapsed}</strong> 秒</div><div class="resultchip">🍵 茶款 <strong>${teaChoice||'—'}</strong></div></div><h3>你放入蒸籠嘅點心</h3><div class="foodgrid">${chosen.map(f=>`<div class="food"><span class="emoji">${f.emoji}</span><strong>${f.name}</strong></div>`).join('')||'<p>今次冇放入點心。</p>'}</div><p class="small">記住：呢個係互動原型，分數只反映今次遊戲結果，唔係醫療評估。</p><div class="actions"><button class="btn primary" onclick="intro()">再玩一次　↻</button></div>`})}
+intro();
+</script>
+</body>
+</html>
