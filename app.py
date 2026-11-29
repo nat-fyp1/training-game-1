@@ -37,6 +37,7 @@ st.markdown("""
     }
     .stButton > button:hover { background-color: #1565C0 !important; color: #FFFFFF !important; }
     section[data-testid="stSidebar"] * { font-size: 24px !important; color: #111 !important; font-weight: 700 !important; }
+    
     div[data-testid="stCheckbox"] label {
         font-size: 30px !important; font-weight: 800 !important; color: #111 !important;
         padding: 16px 18px !important; border: 4px solid #333 !important;
@@ -58,7 +59,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- THEMED CONTENT (Chinese + English + Emoji) ----------------
+# ---------------- THEMED CONTENT ----------------
 HK_THEMES = {
     "食物 Food": {
         "recall_prompt_zh": "頭先你食咗啲咩？",
@@ -129,7 +130,7 @@ INTERFERENCE_QUESTIONS = [
                  {"zh": "渡海小輪", "en": "Ferry",      "emoji": "⛴️"}]},
 ]
 
-# ---------------- NARRATOR (Chinese only) ----------------
+# ---------------- NARRATOR ----------------
 def speak(text):
     safe_text = text.replace("'", "\\'").replace("\n", " ")
     js = f"""
@@ -206,7 +207,8 @@ def start_round():
 def build_recall_options(theme_key, correct_zh_names):
     pool = HK_THEMES[theme_key]["items"]
     same_theme_pool = [it for it in pool if it["zh"] not in correct_zh_names]
-    distractors = random.sample(same_theme_pool, min(3, len(same_theme_pool)))
+    # Only 2 distractors added, keeping the list short
+    distractors = random.sample(same_theme_pool, min(2, len(same_theme_pool)))
     correct_items = [it for it in pool if it["zh"] in correct_zh_names]
     options = correct_items + distractors
     random.shuffle(options)
@@ -297,20 +299,28 @@ elif st.session_state.phase == "encoding":
                 unsafe_allow_html=True,
             )
 
-    # Timer derived from timestamp — does NOT reset on reruns
+    # --- TIMER & GO BUTTON ---
+    timer_slot = st.empty()
     elapsed_enc = time.time() - st.session_state.encoding_start_ts
     remaining = max(0, int(ENCODING_SECONDS - elapsed_enc))
 
-    timer_slot = st.empty()
     if remaining > 0:
         timer_slot.markdown(
             f"<div style='text-align:center; font-size:38px; font-weight:800; "
             f"color:#B71C1C; padding:14px;'>⏱️ 仲有 {remaining} 秒…</div>",
             unsafe_allow_html=True,
         )
+        
+        # "Go" button — user can press this even before the timer runs out
+        if st.button("下一步 Next", key=f"go_enc_{st.session_state.round_num}", type="primary", use_container_width=True):
+            timer_slot.empty()  # Clear timer immediately
+            st.session_state.phase = "interference"
+            st.rerun()
+            
         time.sleep(1)
         st.rerun()
     else:
+        timer_slot.empty()  # Clear timer before advancing automatically
         st.session_state.phase = "interference"
         st.rerun()
 
@@ -337,7 +347,6 @@ elif st.session_state.phase == "interference":
     if st.button("🔊 再聽一次 Listen Again", key=f"replay_int_{st.session_state.round_num}", use_container_width=True):
         speak(q["q_zh"])
 
-    # Build radio option labels with emoji + zh + en
     option_labels = [f"{opt['emoji']} {opt['zh']} / {opt['en']}" for opt in q["options"]]
     st.radio("請選擇 Please choose：", option_labels, index=None, key=f"int_{st.session_state.round_num}")
 
