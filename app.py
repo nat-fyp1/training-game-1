@@ -27,24 +27,12 @@ st.markdown("""
     }
     h1 { font-size: 48px !important; font-weight: 800 !important; color: #111 !important; }
     h2 { font-size: 38px !important; font-weight: 800 !important; color: #111 !important; }
-    h3 { font-size: 32px !important; font-weight: 800 !important; color: #111 !important; }
 
     p, label, .stMarkdown, .stText {
         font-size: 26px !important;
         color: #111111 !important;
         font-weight: 600 !important;
         line-height: 1.5 !important;
-    }
-
-    div[role="radiogroup"] label {
-        font-size: 28px !important;
-        font-weight: 700 !important;
-        padding: 18px 22px !important;
-        border: 4px solid #333 !important;
-        border-radius: 14px !important;
-        margin-bottom: 14px !important;
-        background: #FFFFFF !important;
-        color: #111 !important;
     }
 
     .stButton > button {
@@ -63,8 +51,6 @@ st.markdown("""
         border-color: #1565C0 !important;
         color: #0D47A1 !important;
     }
-
-    /* Primary (selected / main action) buttons */
     .stButton > button[kind="primary"] {
         background-color: #0D47A1 !important;
         color: #FFFFFF !important;
@@ -137,7 +123,7 @@ HK_THEMES = {
             {"zh": "蛋撻",     "en": "Egg Tart",      "emoji": "🥚"},
             {"zh": "絲襪奶茶", "en": "Milk Tea",       "emoji": "🧋"},
             {"zh": "西多士",   "en": "French Toast",  "emoji": "🍞"},
-            {"zh": "燒賣",     "en": "Siu Mai",       "emoji": "🥟"},
+            {"zh": "燒賣",     "en": "Siu Mai",       "emoji": " dumpling"},
             {"zh": "魚蛋",     "en": "Fish Ball",     "emoji": "🐟"},
             {"zh": "雞蛋仔",   "en": "Egg Waffle",    "emoji": "🧇"},
         ],
@@ -227,13 +213,13 @@ def init_game():
         "start_time": None,
         "seen_themes": [],
         "encoding_start_ts": None,
-        "interference_start_ts": None,
         "recall_options": [],
-        "current_selected": set(),          # currently lit-up items
+        "current_selected": set(),
+        "locked_correct": set(),          # items that are already correct and locked
         "narration_done_round": None,
         "narration_done_int": None,
         "narration_done_recall": None,
-        "try_again_message": False,         # show "try again" banner
+        "try_again_message": False,
     }
     for k, v in defaults.items():
         if k not in st.session_state:
@@ -269,6 +255,7 @@ def start_round():
     st.session_state.encoding_start_ts = time.time()
     st.session_state.recall_options = []
     st.session_state.current_selected = set()
+    st.session_state.locked_correct = set()
     st.session_state.narration_done_round = None
     st.session_state.narration_done_int = None
     st.session_state.narration_done_recall = None
@@ -300,11 +287,9 @@ def calc_accuracy(results):
 # ---------------- APP ----------------
 init_game()
 
-# Header
 st.markdown("<h1>🧠 香港街坊記憶王</h1>", unsafe_allow_html=True)
 st.markdown("<p style='font-size:22px; color:#555; margin-top:-10px;'>Hong Kong Neighbourhood Memory King</p>", unsafe_allow_html=True)
 
-# Sidebar
 with st.sidebar:
     st.markdown("### 進度 Progress")
     st.markdown(f"**第幾關 Round**  \n{st.session_state.round_num} / {TOTAL_ROUNDS}")
@@ -384,28 +369,18 @@ elif st.session_state.phase == "encoding":
                 unsafe_allow_html=True,
             )
 
-    # Timer display only (no aggressive auto-rerun loop)
     elapsed_enc = time.time() - st.session_state.encoding_start_ts
     remaining = max(0, int(ENCODING_SECONDS - elapsed_enc))
     progress = min(1.0, elapsed_enc / ENCODING_SECONDS)
 
     st.progress(progress)
-    st.caption(f"剩餘時間 Remaining: **{remaining}** 秒")
-
-    # Single Next button
-    if st.button("下一步 Next →", type="primary", key=f"go_enc_{st.session_state.round_num}", use_container_width=True):
-        st.session_state.interference_start_ts = time.time()
-        st.session_state.phase = "interference"
-        st.rerun()
-
-    # Soft auto-advance only when time is up
-    if remaining <= 0:
-        st.session_state.interference_start_ts = time.time()
-        st.session_state.phase = "interference"
-        st.rerun()
+    if remaining > 0:
+        st.caption(f"建議記憶時間 Suggested time: **{remaining}** 秒（可以提早撳下一步）")
     else:
-        # Refresh once per second without stacking buttons
-        time.sleep(1.0)
+        st.caption("時間到 Time’s up — 可以撳下一步繼續")
+
+    if st.button("下一步 Next →", type="primary", key=f"next_encoding_{st.session_state.round_num}", use_container_width=True):
+        st.session_state.phase = "interference"
         st.rerun()
 
 # ---------------- INTERFERENCE ----------------
@@ -435,20 +410,12 @@ elif st.session_state.phase == "interference":
     option_labels = [f"{opt['emoji']}  {opt['zh']}  /  {opt['en']}" for opt in q["options"]]
     st.radio("請選擇 Please choose：", option_labels, index=None, key=f"int_radio_{st.session_state.round_num}")
 
-    required_time = 5 + (st.session_state.round_num - 1) * 1.5
-    elapsed_int = time.time() - st.session_state.interference_start_ts
-    remaining_int = max(0, int(required_time - elapsed_int))
-
-    if remaining_int > 0:
-        st.info(f"⏱️ 請稍等… 仲有 **{remaining_int}** 秒先可以撳下一步  \nPlease wait {remaining_int}s")
-        time.sleep(1.0)
+    if st.button("下一步 Next →", type="primary", key=f"next_interference_{st.session_state.round_num}", use_container_width=True):
+        st.session_state.phase = "recall"
+        st.session_state.current_selected = set()
+        st.session_state.locked_correct = set()
+        st.session_state.try_again_message = False
         st.rerun()
-    else:
-        if st.button("下一步 Next →", type="primary", key=f"go_int_{st.session_state.round_num}", use_container_width=True):
-            st.session_state.phase = "recall"
-            st.session_state.current_selected = set()
-            st.session_state.try_again_message = False
-            st.rerun()
 
 # ---------------- RECALL ----------------
 elif st.session_state.phase == "recall":
@@ -476,12 +443,11 @@ elif st.session_state.phase == "recall":
     if st.button("🔊 再聽一次 Listen Again", key=f"replay_recall_{st.session_state.round_num}"):
         speak(theme["recall_prompt_zh"])
 
-    # Show try-again message if previous attempt was wrong
     if st.session_state.try_again_message:
         st.markdown(
             "<div class='try-again-box'>"
-            "💪 未完全正確，再試一次啦！<br>"
-            "<span style='font-size:20px;'>Not quite right – try again!</span>"
+            "💪 有啲唔啱，請改返唔啱嘅選擇<br>"
+            "<span style='font-size:20px;'>Some are incorrect – please fix the wrong ones only</span>"
             "</div>",
             unsafe_allow_html=True,
         )
@@ -496,31 +462,43 @@ elif st.session_state.phase == "recall":
         st.session_state.recall_options = build_recall_options(theme_key, correct_zh)
     options = st.session_state.recall_options
 
-    # ---- Light-up toggle buttons ----
+    # Light-up toggle buttons (locked ones stay selected and cannot be turned off)
     cols = st.columns(2)
     for idx, opt in enumerate(options):
         with cols[idx % 2]:
-            is_selected = opt["zh"] in st.session_state.current_selected
-            label = f"{'✅  ' if is_selected else ''}{opt['emoji']}  {opt['zh']}"
-            btn_type = "primary" if is_selected else "secondary"
+            zh = opt["zh"]
+            is_locked = zh in st.session_state.locked_correct
+            is_selected = zh in st.session_state.current_selected
 
-            if st.button(
-                label,
-                key=f"recall_btn_{st.session_state.round_num}_{opt['zh']}",
-                type=btn_type,
-                use_container_width=True,
-            ):
-                if is_selected:
-                    st.session_state.current_selected.discard(opt["zh"])
-                else:
-                    st.session_state.current_selected.add(opt["zh"])
-                st.rerun()
+            if is_locked:
+                # Locked correct item – always shown as selected, cannot be changed
+                st.button(
+                    f"✅  {opt['emoji']}  {opt['zh']}",
+                    key=f"locked_{st.session_state.round_num}_{zh}",
+                    type="primary",
+                    use_container_width=True,
+                    disabled=True,
+                )
+            else:
+                label = f"{'✅  ' if is_selected else ''}{opt['emoji']}  {opt['zh']}"
+                btn_type = "primary" if is_selected else "secondary"
+
+                if st.button(
+                    label,
+                    key=f"toggle_{st.session_state.round_num}_{zh}",
+                    type=btn_type,
+                    use_container_width=True,
+                ):
+                    if is_selected:
+                        st.session_state.current_selected.discard(zh)
+                    else:
+                        st.session_state.current_selected.add(zh)
+                    st.rerun()
 
     st.write("")
     st.write("")
 
-    # Submit button
-    if st.button("✅ 完成今關 Finish Round", type="primary", key=f"finish_{st.session_state.round_num}", use_container_width=True):
+    if st.button("✅ 完成今關 Finish Round", type="primary", key=f"finish_round_{st.session_state.round_num}", use_container_width=True):
         selected = list(st.session_state.current_selected)
         correct_set = set(correct_zh)
         selected_set = set(selected)
@@ -528,9 +506,8 @@ elif st.session_state.phase == "recall":
         hits = correct_set & selected_set
         ratio = len(hits) / len(correct_set) if correct_set else 0
 
-        # Require good accuracy to proceed (no answer reveal)
         if ratio >= 0.8:
-            # Save result
+            # Success – save and move on
             st.session_state.results.append({
                 "round": st.session_state.round_num,
                 "theme": theme_key,
@@ -538,7 +515,6 @@ elif st.session_state.phase == "recall":
                 "selected": selected,
             })
 
-            # Adaptive difficulty
             if ratio >= 0.8:
                 st.session_state.items_count = min(MAX_ITEMS, st.session_state.items_count + 1)
             elif ratio <= 0.4:
@@ -551,12 +527,14 @@ elif st.session_state.phase == "recall":
                 st.session_state.items_to_remember = []
                 st.session_state.recall_options = []
                 st.session_state.current_selected = set()
+                st.session_state.locked_correct = set()
                 st.session_state.try_again_message = False
                 start_round()
             st.rerun()
         else:
-            # Wrong → allow retry, clear selections, no answers shown
-            st.session_state.current_selected = set()
+            # Wrong – keep only the correct ones locked, clear the wrong ones
+            st.session_state.current_selected = hits
+            st.session_state.locked_correct = hits
             st.session_state.try_again_message = True
             st.rerun()
 
@@ -606,7 +584,7 @@ elif st.session_state.phase == "summary":
 
     st.info("呢版主要畀照顧者睇。This page is mainly for the caregiver.")
 
-    if st.button("🔄 再玩一次 Play Again", type="primary", key="play_again", use_container_width=True):
+    if st.button("🔄 再玩一次 Play Again", type="primary", key="play_again_btn", use_container_width=True):
         for k in list(st.session_state.keys()):
             del st.session_state[k]
         st.rerun()
