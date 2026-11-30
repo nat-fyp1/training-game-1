@@ -7,7 +7,7 @@
 <title>茶樓記憶遊戲</title>
 
 <style>
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
 
 body {
   margin:0;
@@ -22,9 +22,9 @@ button {
   touch-action:manipulation;
 }
 
-button:disabled { opacity:.6; cursor:default; }
+button:disabled {opacity:.6}
 
-.page { max-width:1050px; margin:auto; padding:20px; }
+.page {max-width:1050px;margin:auto;padding:20px}
 
 .panel {
   background:#fffdf7;
@@ -34,9 +34,12 @@ button:disabled { opacity:.6; cursor:default; }
   box-shadow:0 5px 15px #6b604015;
 }
 
-.hidden { display:none!important; }
+h1,h2,h3 {margin-top:0}
 
-h1,h2,h3 { margin-top:0; }
+.subtitle {
+  font-size:15px;
+  color:#8a806d;
+}
 
 .primary {
   background:#627b5b;
@@ -55,49 +58,47 @@ h1,h2,h3 { margin-top:0; }
   padding:10px 18px;
 }
 
-.subtitle { color:#8a806d; font-size:15px; }
+.hidden {display:none!important}
 
-.welcome { text-align:center; padding:15px 0 25px; }
+.welcome {
+  text-align:center;
+  padding:10px 0 20px;
+}
 
-.welcome-art { max-width:560px; margin:auto; }
+.welcome-art {max-width:560px;margin:auto}
 
-.welcome h1 { font-size:32px; }
-
-.welcome p { color:#877d6b; line-height:1.8; }
+.welcome h1 {font-size:32px}
 
 .topbar {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
   margin-bottom:20px;
+  flex-wrap:wrap;
+  gap:15px;
 }
 
 .level-pill {
   background:#e9e4d3;
   border-radius:20px;
   padding:8px 16px;
-  font-size:14px;
 }
 
 .progress-dots {
   display:flex;
-  gap:8px;
   justify-content:center;
-  margin:20px 0;
+  gap:8px;
+  margin:20px;
 }
 
 .dot {
-  height:10px;
   width:10px;
+  height:10px;
   border-radius:50%;
   background:#d7d0bd;
 }
 
-.dot.active { background:#738866; }
-
-.brew-header { text-align:center; margin-bottom:16px; }
+.dot.active {background:#738866}
 
 .memory-grid {
   display:grid;
@@ -115,16 +116,16 @@ h1,h2,h3 { margin-top:0; }
   text-align:center;
 }
 
-.food-art {
-  font-size:65px;
-  height:95px;
-  display:flex;
-  justify-content:center;
-  align-items:center;
+.food-card svg {
+  width:100%;
+  max-width:130px;
+  height:100px;
 }
 
-.food-name { font-size:17px; font-weight:600; }
-.food-en { font-size:13px; color:#928873; }
+.food-name {font-size:17px;font-weight:600}
+.food-en {font-size:14px;color:#928873}
+
+.brew-header {text-align:center;margin-bottom:16px}
 
 .brew-scene {
   background:#f3ecdc;
@@ -143,9 +144,8 @@ h1,h2,h3 { margin-top:0; }
 
 .tea-bar {
   height:100%;
-  width:0%;
+  width:0;
   background:#80916b;
-  border-radius:20px;
   transition:width .1s linear;
 }
 
@@ -154,12 +154,12 @@ h1,h2,h3 { margin-top:0; }
   border:1px solid #e6dcc8;
   border-radius:18px;
   padding:24px;
-  min-height:270px;
+  min-height:300px;
 }
 
 .task-title {
   text-align:center;
-  margin-bottom:20px;
+  margin-bottom:12px;
   line-height:1.7;
 }
 
@@ -169,154 +169,98 @@ h1,h2,h3 { margin-top:0; }
   font-size:15px;
 }
 
-.game-area { text-align:center; }
-
-.game-instruction {
-  color:#928875;
-  font-size:14px;
-  margin:12px 0;
+.drag-instruction {
+  text-align:center;
+  color:#897e6b;
+  margin:12px 0 20px;
 }
 
-.interaction-row {
+.drag-items {
   display:flex;
   justify-content:center;
-  align-items:center;
-  gap:15px;
   flex-wrap:wrap;
+  gap:12px;
   margin:20px 0;
 }
 
-.game-object {
-  background:#f5f0e5;
-  border:2px solid #ddd2bd;
+.drag-item {
+  width:105px;
+  min-height:110px;
+  background:#f8f4e9;
+  border:2px solid #ded3b9;
   border-radius:16px;
-  padding:14px;
-  min-width:90px;
-  min-height:90px;
-  font-size:42px;
-  color:#59644f;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:5px;
+  padding:8px;
+  text-align:center;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
 }
 
-.game-object small { font-size:13px; }
+.drag-item svg {
+  width:100%;
+  height:75px;
+  pointer-events:none;
+}
 
-.game-object.active {
-  background:#dce5d4;
+.drag-item.dragging {
+  opacity:.5;
   border-color:#809474;
 }
 
-.game-object.done {
+.drag-item.placed {
+  opacity:.35;
+  pointer-events:none;
+}
+
+.drop-area {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:18px;
+  background:#f3ecdc;
+  border:2px dashed #cbbda4;
+  border-radius:18px;
+  min-height:130px;
+}
+
+.drop-slot {
+  width:105px;
+  min-height:105px;
+  background:#fffdf7;
+  border:2px dashed #cbbda4;
+  border-radius:16px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:6px;
+  text-align:center;
+}
+
+.drop-slot svg {width:85px;height:75px}
+
+.drop-slot.over {
   background:#e5eadf;
   border-color:#809474;
-  opacity:.7;
 }
 
-.game-object:disabled { opacity:.5; }
-
-.tea-cups {
-  display:flex;
-  justify-content:center;
-  gap:12px;
-  flex-wrap:wrap;
-  margin:25px 0;
-}
-
-.table-area {
-  background:#f3ecdc;
-  border:2px dashed #c9b99c;
-  border-radius:18px;
-  padding:20px;
-  min-height:150px;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
-}
-
-.arrange-items {
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:12px;
-  margin:20px 0;
-}
-
-.arrange-slot {
-  width:100px;
-  height:105px;
-  border:2px dashed #cbbda4;
-  border-radius:15px;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  background:#fffdf7;
-  font-size:36px;
-  flex-direction:column;
-}
-
-.arrange-slot.filled {
+.drop-slot.filled {
   border-style:solid;
   background:#e5eadf;
 }
 
-.match-grid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  max-width:480px;
-  margin:20px auto;
+.game-complete {
+  text-align:center;
+  padding:25px;
 }
 
-.match-card {
-  min-height:100px;
-  border-radius:16px;
-  border:2px solid #ddd2bd;
-  background:#f5f0e5;
-  font-size:38px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:5px;
-}
-
-.match-card small { font-size:13px; }
-
-.match-card.matched {
-  background:#dce5d4;
-  border-color:#809474;
-  opacity:.65;
-}
-
-.match-card.selected {
-  border-color:#809474;
-  background:#e5eadf;
-}
-
-.step-indicator {
-  display:flex;
-  justify-content:center;
-  gap:10px;
-  margin:15px;
-}
-
-.step-dot {
-  width:13px;
-  height:13px;
-  border-radius:50%;
-  background:#d7d0bd;
-}
-
-.step-dot.active { background:#738866; }
+.game-complete svg {width:110px;height:100px}
 
 .recall-layout {
   display:grid;
-  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  grid-template-columns:minmax(280px,.9fr) minmax(350px,1.1fr);
   gap:20px;
   align-items:start;
 }
@@ -345,14 +289,12 @@ h1,h2,h3 { margin-top:0; }
   aspect-ratio:1;
   margin:auto;
   border-radius:50%;
-  background:repeating-radial-gradient(
-    circle at center,
-    transparent 0px,transparent 26px,
-    #b98c5b 27px,#b98c5b 30px,
-    transparent 31px,transparent 38px
-  ),linear-gradient(145deg,#d8b484,#bd8e60);
+  background:
+    repeating-radial-gradient(circle,transparent 0,transparent 26px,
+    #b98c5b 27px,#b98c5b 30px,transparent 31px,transparent 38px),
+    linear-gradient(145deg,#d8b484,#bd8e60);
   border:9px solid #b88b5c;
-  box-shadow:inset 0 0 0 4px #e5c79d;
+  box-shadow:inset 0 0 0 4px #e5c79d,0 6px 12px #78604530;
   display:grid;
   grid-template-columns:1fr 1fr;
   grid-template-rows:1fr 1fr;
@@ -365,12 +307,14 @@ h1,h2,h3 { margin-top:0; }
   background:#f1e2c9;
   border:3px solid #b98c5b;
   display:flex;
-  justify-content:center;
   align-items:center;
-  font-size:35px;
+  justify-content:center;
+  overflow:hidden;
+  min-width:0;
 }
 
-.steamer-slot.filled { background:#fff9ed; }
+.steamer-slot svg {width:100%;height:100%}
+.steamer-slot.filled {background:#fff9ed}
 
 .steamer-tip {
   text-align:center;
@@ -396,14 +340,17 @@ h1,h2,h3 { margin-top:0; }
   touch-action:manipulation;
 }
 
-.choice .food-art { height:65px; font-size:43px; }
+.choice svg {width:100%;height:85px;display:block}
+.choice .food-name {font-size:16px}
+.choice .food-en {font-size:13px}
 
 .choice.selected {
   border-color:#839474;
   background:#e5eadf;
 }
 
-.choice.used { opacity:.4; }
+.choice.used {opacity:.4}
+.choice[draggable="true"] {cursor:grab}
 
 .recall-controls {
   display:flex;
@@ -413,7 +360,7 @@ h1,h2,h3 { margin-top:0; }
   margin:18px 0;
 }
 
-.final-result { text-align:center; padding:30px 10px; }
+.final-result {text-align:center;padding:30px 10px}
 
 .result-box {
   max-width:450px;
@@ -430,21 +377,23 @@ h1,h2,h3 { margin-top:0; }
 }
 
 @media(max-width:680px) {
-  .page { padding:12px; }
-  .panel { padding:15px; }
-  .welcome h1 { font-size:26px; }
-  .memory-grid { grid-template-columns:repeat(2,1fr); gap:10px; }
-  .recall-layout { grid-template-columns:1fr 1fr; gap:8px; }
-  .steamer-column,.choice-column { padding:8px; }
-  .steamer { border-width:5px; padding:16%; gap:5px; }
-  .choice-grid { gap:6px; }
-  .choice { padding:4px; }
-  .choice .food-name { font-size:13px; }
-  .choice .food-en { font-size:11px; }
-  .task-card { padding:14px; }
-  .game-object { min-width:75px; min-height:80px; font-size:34px; }
-  .arrange-slot { width:75px; height:85px; }
-  .match-card { min-height:80px; }
+  .page {padding:12px}
+  .panel {padding:15px}
+  .welcome h1 {font-size:26px}
+  .memory-grid {grid-template-columns:repeat(2,1fr);gap:10px}
+  .recall-layout {grid-template-columns:1fr 1fr;gap:8px}
+  .steamer-column,.choice-column {padding:8px}
+  .steamer {border-width:5px;padding:16%;gap:5px}
+  .choice-grid {gap:6px}
+  .choice {padding:4px}
+  .choice svg {height:64px}
+  .food-name {font-size:14px}
+  .food-en {font-size:12px}
+  .choice .food-name {font-size:13px}
+  .choice .food-en {font-size:11px}
+  .task-card {padding:15px}
+  .drag-item {width:85px}
+  .drop-slot {width:85px}
 }
 </style>
 </head>
@@ -452,7 +401,6 @@ h1,h2,h3 { margin-top:0; }
 <body>
 <div class="page">
 
-<!-- WELCOME -->
 <div id="welcomeScreen" class="panel welcome">
   <div class="welcome-art">
     <svg viewBox="0 0 600 350" width="100%">
@@ -463,15 +411,19 @@ h1,h2,h3 { margin-top:0; }
       <text x="300" y="194" text-anchor="middle" font-size="18" fill="#8b816d">DIM SUM MEMORY</text>
       <ellipse cx="165" cy="240" rx="45" ry="12" fill="#c4a175"/>
       <rect x="128" y="200" width="74" height="35" rx="17" fill="#d8b98b"/>
+      <path d="M128 210 Q105 180 115 170 Q140 170 150 205" fill="#d8b98b" stroke="#b58d5d" stroke-width="4"/>
+      <path d="M202 207 Q232 192 224 215 Q217 232 203 228" fill="none" stroke="#b58d5d" stroke-width="6"/>
+      <ellipse cx="165" cy="197" rx="35" ry="9" fill="#e5c99f"/>
       <ellipse cx="405" cy="250" rx="75" ry="18" fill="#a87c4c"/>
-      <rect x="335" y="205" width="140" height="45" rx="14" fill="#d2a571"/>
-      <ellipse cx="405" cy="205" rx="70" ry="19" fill="#e2bd8c"/>
+      <rect x="335" y="205" width="140" height="45" rx="14" fill="#d2a571" stroke="#a87c4c" stroke-width="5"/>
+      <ellipse cx="405" cy="205" rx="70" ry="19" fill="#e2bd8c" stroke="#a87c4c" stroke-width="5"/>
+      <ellipse cx="405" cy="205" rx="55" ry="12" fill="#f3e5c8"/>
       <circle cx="382" cy="203" r="12" fill="#e7bd91"/>
       <circle cx="407" cy="199" r="12" fill="#d8a574"/>
       <circle cx="431" cy="204" r="12" fill="#e7bd91"/>
+      <rect x="95" y="275" width="410" height="12" rx="6" fill="#c4a175"/>
     </svg>
   </div>
-
   <h1>茶樓記憶遊戲</h1>
   <p>Dim Sum Memory Game</p>
   <p>一齊飲茶，記住今日嘅點心。</p>
@@ -479,20 +431,15 @@ h1,h2,h3 { margin-top:0; }
   <button class="primary" onclick="startGame()">開始遊戲 Start</button>
 </div>
 
-<!-- GAME -->
 <div id="gameScreen" class="hidden">
 
   <div class="topbar">
-    <div>
-      <strong>茶樓記憶</strong>
-      <div class="subtitle">Dim Sum Memory</div>
-    </div>
+    <div><strong>茶樓記憶</strong><div class="subtitle">Dim Sum Memory</div></div>
     <div class="level-pill" id="levelLabel"></div>
   </div>
 
   <div class="progress-dots" id="progressDots"></div>
 
-  <!-- MEMORY -->
   <div id="memoryScreen" class="panel hidden">
     <div class="brew-header">
       <h2>請記住以下點心</h2>
@@ -504,52 +451,40 @@ h1,h2,h3 { margin-top:0; }
     </div>
   </div>
 
-  <!-- MINI GAME -->
   <div id="activityScreen" class="panel hidden">
     <div class="brew-header">
       <h2>泡茶時間</h2>
       <div class="subtitle">Tea brewing time</div>
     </div>
-
     <div class="brew-scene">
       <div style="text-align:center">正在泡茶 Brewing tea...</div>
-      <div class="tea-progress">
-        <div id="teaBar" class="tea-bar"></div>
-      </div>
+      <div class="tea-progress"><div id="teaBar" class="tea-bar"></div></div>
     </div>
-
     <div class="task-card" id="taskCard"></div>
   </div>
 
-  <!-- RECALL -->
   <div id="recallScreen" class="panel hidden">
     <div class="brew-header">
       <h2>揀返頭先食過嘅點心</h2>
       <div class="subtitle">Select the dim sum you saw</div>
     </div>
-
     <div class="recall-layout">
       <div class="steamer-column">
-        <h3>蒸籠</h3>
-        <div class="en">Steamer</div>
+        <h3>蒸籠</h3><div class="en">Steamer</div>
         <div id="steamer" class="steamer"></div>
         <div class="steamer-tip">拖入蒸籠，或先選點心再點蒸籠</div>
       </div>
-
       <div class="choice-column">
-        <h3>點心選擇</h3>
-        <div class="en">Dim Sum Choices</div>
+        <h3>點心選擇</h3><div class="en">Dim Sum Choices</div>
         <div id="choiceGrid" class="choice-grid"></div>
       </div>
     </div>
-
     <div class="recall-controls">
       <button class="secondary" onclick="undoFood()">移除上一款 Undo</button>
       <button class="primary" onclick="submitRecall()">完成 Done</button>
     </div>
   </div>
 
-  <!-- FINAL -->
   <div id="finalScreen" class="panel hidden final-result">
     <h1>完成飲茶之旅！</h1>
     <div class="subtitle">Tea House Memory Journey Completed</div>
@@ -563,778 +498,645 @@ h1,h2,h3 { margin-top:0; }
     </div>
     <button class="primary" onclick="restartGame()">再玩一次 Play Again</button>
   </div>
-
 </div>
 </div>
 
 <script>
 
-/* =================================
-   FOOD DATA
-================================= */
+/* FOOD DATA */
 
 const foods = [
-  {id:"har_gow",cn:"蝦餃",en:"Har Gow",emoji:"🥟"},
-  {id:"siu_mai",cn:"燒賣",en:"Siu Mai",emoji:"🟡"},
-  {id:"bao",cn:"叉燒包",en:"BBQ Pork Bun",emoji:"🍞"},
-  {id:"cheung_fun",cn:"腸粉",en:"Rice Rolls",emoji:"🍥"},
-  {id:"lo_mai_gai",cn:"糯米雞",en:"Sticky Rice",emoji:"🍃"},
-  {id:"egg_tart",cn:"蛋撻",en:"Egg Tart",emoji:"🥧"},
-  {id:"turnip_cake",cn:"蘿蔔糕",en:"Turnip Cake",emoji:"🟨"},
-  {id:"phoenix_claws",cn:"鳳爪",en:"Chicken Feet",emoji:"🍗"},
-  {id:"steamed_ribs",cn:"蒸排骨",en:"Steamed Ribs",emoji:"🍖"},
-  {id:"sponge_cake",cn:"馬拉糕",en:"Sponge Cake",emoji:"🍰"},
-  {id:"spring_roll",cn:"春卷",en:"Spring Roll",emoji:"🥠"},
-  {id:"sesame_ball",cn:"煎堆",en:"Sesame Ball",emoji:"🟤"},
-  {id:"lotus_bun",cn:"蓮蓉包",en:"Lotus Paste Bun",emoji:"⚪"},
-  {id:"beef_ball",cn:"牛肉球",en:"Beef Ball",emoji:"🟫"},
-  {id:"rice_noodle",cn:"牛腩河",en:"Rice Noodles",emoji:"🍜"},
-  {id:"custard_bun",cn:"奶黃包",en:"Custard Bun",emoji:"🥮"}
+{id:"har_gow",cn:"蝦餃",en:"Har Gow"},
+{id:"siu_mai",cn:"燒賣",en:"Siu Mai"},
+{id:"bao",cn:"叉燒包",en:"BBQ Pork Bun"},
+{id:"cheung_fun",cn:"腸粉",en:"Rice Rolls"},
+{id:"lo_mai_gai",cn:"糯米雞",en:"Sticky Rice"},
+{id:"egg_tart",cn:"蛋撻",en:"Egg Tart"},
+{id:"turnip_cake",cn:"蘿蔔糕",en:"Turnip Cake"},
+{id:"phoenix_claws",cn:"鳳爪",en:"Chicken Feet"},
+{id:"steamed_ribs",cn:"蒸排骨",en:"Steamed Ribs"},
+{id:"sponge_cake",cn:"馬拉糕",en:"Sponge Cake"},
+{id:"spring_roll",cn:"春卷",en:"Spring Roll"},
+{id:"sesame_ball",cn:"煎堆",en:"Sesame Ball"},
+{id:"lotus_bun",cn:"蓮蓉包",en:"Lotus Paste Bun"},
+{id:"beef_ball",cn:"牛肉球",en:"Beef Ball"},
+{id:"rice_noodle",cn:"牛腩河",en:"Rice Noodles"},
+{id:"custard_bun",cn:"奶黃包",en:"Custard Bun"}
 ];
 
-function foodInfo(id) {
-  return foods.find(f => f.id === id);
+/* ORIGINAL STYLE FOOD ILLUSTRATIONS */
+
+function foodSVG(id) {
+const common = `viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg"`;
+
+const drawings = {
+har_gow:`<ellipse cx="60" cy="74" rx="44" ry="13" fill="#e6d6bb"/><path d="M23 59 Q32 26 60 23 Q88 27 97 59 Q80 78 60 78 Q40 77 23 59Z" fill="#f3dfc4" stroke="#cda77a" stroke-width="3"/><path d="M27 48 Q60 58 94 47 M35 37 Q60 48 85 36 M44 29 Q60 37 76 28" fill="none" stroke="#d2ad83" stroke-width="2"/>`,
+siu_mai:`<ellipse cx="60" cy="77" rx="38" ry="12" fill="#e4d5bb"/><path d="M34 73 Q27 45 36 28 L48 35 L58 25 L69 35 L83 27 Q93 48 86 73Z" fill="#e6bd8b" stroke="#b98a59" stroke-width="3"/><ellipse cx="60" cy="34" rx="24" ry="11" fill="#f4d5a7" stroke="#b98a59" stroke-width="3"/><circle cx="60" cy="34" r="6" fill="#be6548"/>`,
+bao:`<ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/><path d="M23 68 Q18 46 35 37 Q32 22 51 19 Q67 17 77 27 Q98 32 96 52 Q92 70 77 73Z" fill="#f2dfc4" stroke="#c5a276" stroke-width="3"/><path d="M49 27 Q61 37 69 26" stroke="#c5a276" fill="none" stroke-width="3"/>`,
+cheung_fun:`<ellipse cx="60" cy="78" rx="44" ry="12" fill="#e6d8c2"/><rect x="24" y="33" width="72" height="36" rx="17" fill="#f4e4cb" stroke="#cfb187" stroke-width="3"/><path d="M32 43 Q57 51 87 40 M30 53 Q58 62 89 51" stroke="#d5b88f" stroke-width="3" fill="none"/>`,
+lo_mai_gai:`<ellipse cx="60" cy="77" rx="42" ry="13" fill="#e4d5bc"/><path d="M25 62 Q28 37 60 31 Q91 38 95 62 Q80 75 60 75 Q39 75 25 62Z" fill="#c99d61" stroke="#a67d4a" stroke-width="3"/><ellipse cx="60" cy="44" rx="24" ry="11" fill="#d9b16f"/><circle cx="48" cy="42" r="5" fill="#795b3e"/><circle cx="70" cy="46" r="5" fill="#795b3e"/>`,
+egg_tart:`<ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/><path d="M25 67 L34 39 Q60 25 86 39 L95 67Z" fill="#d5a768" stroke="#b78b55" stroke-width="3"/><ellipse cx="60" cy="44" rx="26" ry="15" fill="#f7d47b" stroke="#c99a53" stroke-width="3"/>`,
+turnip_cake:`<ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/><rect x="24" y="32" width="72" height="38" rx="7" fill="#e7ddc6" stroke="#bda987" stroke-width="3"/><circle cx="38" cy="44" r="4" fill="#be8b58"/><circle cx="64" cy="53" r="4" fill="#be8b58"/><circle cx="80" cy="40" r="4" fill="#be8b58"/>`,
+phoenix_claws:`<ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/><path d="M30 62 Q35 34 55 36 Q72 30 86 52 Q88 68 71 72Z" fill="#b66e48" stroke="#8f5436" stroke-width="3"/><path d="M45 50 Q32 56 35 67 Q42 70 47 63 M58 46 Q49 57 55 69 Q63 70 64 61 M70 49 Q64 60 73 68" fill="none" stroke="#d49a6d" stroke-width="5"/>`,
+steamed_ribs:`<ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/><circle cx="42" cy="47" r="15" fill="#b97a53" stroke="#8e5a38" stroke-width="3"/><circle cx="68" cy="40" r="14" fill="#b97a53" stroke="#8e5a38" stroke-width="3"/><circle cx="70" cy="62" r="14" fill="#b97a53" stroke="#8e5a38" stroke-width="3"/><circle cx="42" cy="47" r="5" fill="#e3b187"/>`,
+sponge_cake:`<ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/><path d="M30 69 Q28 42 35 31 Q60 22 85 31 Q92 46 90 69Z" fill="#d8aa70" stroke="#b78a54" stroke-width="3"/><path d="M35 38 Q60 44 85 37 M38 49 Q60 55 83 48" stroke="#edcf9e" stroke-width="3" fill="none"/>`,
+spring_roll:`<ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/><rect x="30" y="35" width="62" height="34" rx="17" transform="rotate(-15 60 50)" fill="#d5a365" stroke="#b4814d" stroke-width="3"/><path d="M40 39 Q58 48 79 44 M37 52 Q58 60 81 55" stroke="#edcc98" stroke-width="3" fill="none"/>`,
+sesame_ball:`<ellipse cx="60" cy="77" rx="42" ry="12" fill="#e5d6bb"/><circle cx="60" cy="50" r="30" fill="#d5a76b" stroke="#b88b54" stroke-width="3"/><circle cx="42" cy="35" r="2.5" fill="#f5e3c1"/><circle cx="60" cy="23" r="2.5" fill="#f5e3c1"/><circle cx="78" cy="35" r="2.5" fill="#f5e3c1"/><circle cx="36" cy="55" r="2.5" fill="#f5e3c1"/><circle cx="84" cy="55" r="2.5" fill="#f5e3c1"/>`,
+lotus_bun:`<ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/><path d="M30 67 Q25 43 40 31 Q53 18 68 26 Q89 30 90 52 Q88 68 74 73Z" fill="#e6cda9" stroke="#b99568" stroke-width="3"/><path d="M48 29 Q60 43 73 27 M39 37 Q60 51 82 37" fill="none" stroke="#c3a078" stroke-width="3"/>`,
+beef_ball:`<ellipse cx="60" cy="77" rx="42" ry="12" fill="#e5d6bb"/><circle cx="38" cy="49" r="18" fill="#b98b64" stroke="#8e6848" stroke-width="3"/><circle cx="64" cy="39" r="17" fill="#b98b64" stroke="#8e6848" stroke-width="3"/><circle cx="80" cy="56" r="16" fill="#b98b64" stroke="#8e6848" stroke-width="3"/>`,
+rice_noodle:`<ellipse cx="60" cy="75" rx="44" ry="13" fill="#e5d6bb"/><path d="M24 45 Q60 25 96 45 L90 69 Q60 80 30 68Z" fill="#f0e2c9" stroke="#c6a77b" stroke-width="3"/><path d="M30 48 Q55 56 88 46 M34 57 Q58 65 84 55 M35 63 Q59 72 81 62" fill="none" stroke="#cbb28b" stroke-width="4"/>`,
+custard_bun:`<ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/><path d="M25 64 Q22 45 36 35 Q40 19 60 20 Q80 19 84 36 Q98 43 94 63 Q85 74 60 74Z" fill="#f2dfc4" stroke="#c5a276" stroke-width="3"/><path d="M48 29 Q60 39 73 29" stroke="#c5a276" stroke-width="3" fill="none"/>`
+};
+
+return `<svg ${common}>${drawings[id] || drawings.bao}</svg>`;
 }
 
-function foodHTML(food) {
-  return `
-    <div class="food-art">${food.emoji}</div>
-    <div class="food-name">${food.cn}</div>
-    <div class="food-en">${food.en}</div>
-  `;
+/* UTENSIL ILLUSTRATIONS */
+
+function utensilSVG(id) {
+const drawings = {
+teapot:`<ellipse cx="60" cy="78" rx="38" ry="8" fill="#c4a175"/><path d="M28 49 Q28 25 60 25 Q92 25 92 49 L85 72 Q60 82 35 72Z" fill="#d8b98b" stroke="#a98255" stroke-width="3"/><ellipse cx="60" cy="27" rx="25" ry="7" fill="#e5c99f"/><path d="M35 43 Q12 29 15 52 Q19 69 37 64 M90 44 Q115 37 104 55 Q98 64 89 61" fill="none" stroke="#b58d5d" stroke-width="6"/>`,
+cup:`<path d="M25 35 L95 35 L85 78 Q60 86 35 78Z" fill="#e5c99f" stroke="#b58d5d" stroke-width="3"/><ellipse cx="60" cy="35" rx="35" ry="9" fill="#f3e5c8" stroke="#b58d5d" stroke-width="3"/><ellipse cx="60" cy="36" rx="26" ry="5" fill="#a57d52"/>`,
+chopsticks:`<path d="M37 15 L54 87 M67 15 L84 87" stroke="#a8794e" stroke-width="7" stroke-linecap="round"/>`,
+plate:`<ellipse cx="60" cy="55" rx="49" ry="28" fill="#e8ddc5" stroke="#b58d5d" stroke-width="4"/><ellipse cx="60" cy="55" rx="35" ry="17" fill="#fff8eb" stroke="#c9ad82" stroke-width="2"/>`,
+tea:`<path d="M30 30 Q60 10 90 30 L85 75 Q60 85 35 75Z" fill="#9b9b68" stroke="#6c7855" stroke-width="3"/><path d="M35 35 Q60 45 85 35 M35 47 Q60 57 85 47" fill="none" stroke="#d9c99c" stroke-width="3"/>`,
+water:`<path d="M60 12 Q38 43 38 58 Q38 82 60 82 Q82 82 82 58 Q82 43 60 12Z" fill="#d6e2d5" stroke="#809474" stroke-width="3"/>`
+};
+return `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">${drawings[id] || drawings.cup}</svg>`;
 }
+
+/* GAME SETTINGS */
+
+const MIN_TARGETS=2;
+const MAX_TARGETS=4;
+const CHOICE_COUNT=5;
+
+const levels=[
+{brew:18},{brew:20},{brew:22},{brew:24}
+];
+
+let levelIndex=0;
+let currentTargetCount=3;
+let targets=[];
+let recallOptions=[];
+let selectedFoods=[];
+let selectedChoice=null;
+
+let startTime=0;
+let totalRemembered=0;
+let totalPresented=0;
+
+let brewTimer=null;
+let brewDone=false;
+let activityDone=false;
+let miniGameIndex=0;
+let currentMiniGames=[];
+let miniGameData={};
+let activityTimer=null;
 
 function shuffle(arr) {
-  return [...arr].sort(() => Math.random() - 0.5);
+const a=[...arr];
+for(let i=a.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
 }
 
-/* =================================
-   ADAPTIVE DIFFICULTY
-================================= */
-
-const levels = [
-  {brew:12},
-  {brew:16},
-  {brew:20},
-  {brew:24}
-];
-
-const CHOICE_COUNT = 5;
-const MIN_TARGETS = 2;
-const MAX_TARGETS = 4;
-
-let currentTargetCount = 3;
-
-/* =================================
-   MINI-GAME SETTINGS
-================================= */
-
-const miniGameTypes = [
-  "serveTea",
-  "arrangeTea",
-  "matchDimSum",
-  "makeTea"
-];
-
-let currentMiniGames = [];
-let miniGameIndex = 0;
-let miniGameStep = 0;
-let miniGameData = {};
-
-function prepareMiniGames() {
-  // Randomly select two different activities.
-  currentMiniGames = shuffle(miniGameTypes).slice(0,2);
-  miniGameIndex = 0;
+function foodInfo(id) {
+return foods.find(f=>f.id===id);
 }
-
-const teaItems = [
-  {id:"teapot",name:"茶壺",emoji:"🫖"},
-  {id:"cup",name:"茶杯",emoji:"🍵"},
-  {id:"chopsticks",name:"筷子",emoji:"🥢"},
-  {id:"plate",name:"餐碟",emoji:"🍽️"}
-];
-
-/* =================================
-   GAME STATE
-================================= */
-
-let levelIndex = 0;
-let targets = [];
-let recallOptions = [];
-let selectedFoods = [];
-let selectedChoice = null;
-
-let activityDone = false;
-let brewDone = false;
-let brewTimer = null;
-let activityTimer = null;
-
-let startTime = 0;
-let totalRemembered = 0;
-let totalPresented = 0;
 
 function speak(text) {
-  if(!("speechSynthesis" in window)) return;
-
-  speechSynthesis.cancel();
-
-  const msg = new SpeechSynthesisUtterance(text);
-  msg.lang = "zh-HK";
-  msg.rate = 0.9;
-  msg.pitch = 1;
-
-  speechSynthesis.speak(msg);
+if(!("speechSynthesis" in window))return;
+speechSynthesis.cancel();
+const msg=new SpeechSynthesisUtterance(text);
+msg.lang="zh-HK";
+msg.rate=.9;
+msg.pitch=1;
+speechSynthesis.speak(msg);
 }
 
-/* =================================
-   SCREEN MANAGEMENT
-================================= */
+function stopSpeech() {
+if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+
+/* SCREEN MANAGEMENT */
 
 function hideAllScreens() {
-  [
-    "welcomeScreen",
-    "memoryScreen",
-    "activityScreen",
-    "recallScreen",
-    "finalScreen"
-  ].forEach(id => {
-    document.getElementById(id).classList.add("hidden");
-  });
+["welcomeScreen","memoryScreen","activityScreen","recallScreen","finalScreen"]
+.forEach(id=>document.getElementById(id).classList.add("hidden"));
 }
 
 function showScreen(id) {
-  hideAllScreens();
-  document.getElementById(id).classList.remove("hidden");
+hideAllScreens();
+document.getElementById(id).classList.remove("hidden");
 }
 
 function updateDots() {
-  const container = document.getElementById("progressDots");
-  container.innerHTML = "";
-
-  for(let i=0;i<4;i++) {
-    const dot = document.createElement("div");
-    dot.className = "dot" + (i === levelIndex ? " active" : "");
-    container.appendChild(dot);
-  }
+const container=document.getElementById("progressDots");
+container.innerHTML="";
+for(let i=0;i<4;i++){
+const dot=document.createElement("div");
+dot.className="dot"+(i===levelIndex?" active":"");
+container.appendChild(dot);
+}
 }
 
 function updateLevelLabel() {
-  document.getElementById("levelLabel").textContent =
-    `第 ${levelIndex+1} 關 / Level ${levelIndex+1}`;
+document.getElementById("levelLabel").textContent=
+`第 ${levelIndex+1} 關 / Level ${levelIndex+1}`;
 }
 
-/* =================================
-   GAME START
-================================= */
+/* GAME START */
 
 function startGame() {
-  if("speechSynthesis" in window) speechSynthesis.cancel();
+stopSpeech();
+clearInterval(brewTimer);
+clearTimeout(activityTimer);
 
-  clearInterval(brewTimer);
-  clearTimeout(activityTimer);
+levelIndex=0;
+currentTargetCount=3;
+totalRemembered=0;
+totalPresented=0;
+startTime=Date.now();
 
-  levelIndex = 0;
-  totalRemembered = 0;
-  totalPresented = 0;
-  currentTargetCount = 3;
-  startTime = Date.now();
+document.getElementById("welcomeScreen").classList.add("hidden");
+document.getElementById("gameScreen").classList.remove("hidden");
 
-  document.getElementById("welcomeScreen").classList.add("hidden");
-  document.getElementById("gameScreen").classList.remove("hidden");
-
-  startLevel();
+startLevel();
 }
 
 function restartGame() {
-  clearInterval(brewTimer);
-  clearTimeout(activityTimer);
-
-  if("speechSynthesis" in window) speechSynthesis.cancel();
-
-  document.getElementById("gameScreen").classList.add("hidden");
-  document.getElementById("welcomeScreen").classList.remove("hidden");
-
-  startGame();
+stopSpeech();
+clearInterval(brewTimer);
+clearTimeout(activityTimer);
+document.getElementById("gameScreen").classList.add("hidden");
+document.getElementById("welcomeScreen").classList.remove("hidden");
 }
-
-/* =================================
-   LEVEL
-================================= */
 
 function startLevel() {
-  clearInterval(brewTimer);
-  clearTimeout(activityTimer);
+clearInterval(brewTimer);
+clearTimeout(activityTimer);
 
-  activityDone = false;
-  brewDone = false;
+updateLevelLabel();
+updateDots();
 
-  updateLevelLabel();
-  updateDots();
+targets=shuffle(foods).slice(0,currentTargetCount);
+totalPresented+=targets.length;
 
-  targets = shuffle(foods).slice(0,currentTargetCount);
-  totalPresented += targets.length;
+showScreen("memoryScreen");
 
-  showScreen("memoryScreen");
+const grid=document.getElementById("memoryGrid");
+grid.innerHTML="";
 
-  const grid = document.getElementById("memoryGrid");
-  grid.innerHTML = "";
+targets.forEach(food=>{
+const card=document.createElement("div");
+card.className="food-card";
+card.innerHTML=`
+${foodSVG(food.id)}
+<div class="food-name">${food.cn}</div>
+<div class="food-en">${food.en}</div>`;
+grid.appendChild(card);
+});
 
-  targets.forEach(food => {
-    const card = document.createElement("div");
-    card.className = "food-card";
-    card.innerHTML = foodHTML(food);
-    grid.appendChild(card);
-  });
-
-  // Narrator only reads the food names and memorisation instruction.
-  speak(
-    `請記住以下點心：${targets.map(f => f.cn).join("、")}。記好後按我記住了。`
-  );
+speak(`請記住以下點心：${targets.map(f=>f.cn).join("、")}。記好後按我記住了。`);
 }
 
-/* =================================
-   MINI-GAME START
-================================= */
+/* MINI-GAME SELECTION */
+
+const miniGameTypes=["serveTea","arrangeTea","matchDimSum","makeTea"];
 
 function startActivity() {
-  activityDone = false;
-  brewDone = false;
+stopSpeech();
+activityDone=false;
+brewDone=false;
+miniGameIndex=0;
 
-  prepareMiniGames();
+/* Randomly select two different games */
+currentMiniGames=shuffle(miniGameTypes).slice(0,2);
 
-  showScreen("activityScreen");
-
-  renderMiniGame();
-  startProgress();
-}
-
-function renderMiniGame() {
-  if(miniGameIndex >= currentMiniGames.length) {
-    activityDone = true;
-    checkActivityEnd();
-    return;
-  }
-
-  const type = currentMiniGames[miniGameIndex];
-  const card = document.getElementById("taskCard");
-
-  miniGameData = {};
-  miniGameStep = 0;
-
-  if(type === "serveTea") renderServeTea(card);
-  if(type === "arrangeTea") renderArrangeTea(card);
-  if(type === "matchDimSum") renderMatchDimSum(card);
-  if(type === "makeTea") renderMakeTea(card);
-}
-
-function gameHeader(title,instruction) {
-  return `
-    <div class="task-title">
-      <strong>${title}</strong>
-      <span class="en">${instruction}</span>
-    </div>
-  `;
-}
-
-function completeMiniGame(message) {
-  const card = document.getElementById("taskCard");
-
-  card.innerHTML = `
-    <div class="game-area">
-      <div style="font-size:55px;margin:15px">✨</div>
-      <h3>${message}</h3>
-      <button class="primary" onclick="nextMiniGame()">繼續 Continue</button>
-    </div>
-  `;
-
-  // No performance feedback is narrated.
+showScreen("activityScreen");
+renderMiniGame();
+startProgress();
 }
 
 function nextMiniGame() {
-  miniGameIndex++;
-  renderMiniGame();
+miniGameIndex++;
+renderMiniGame();
 }
 
-/* =================================
-   GAME 1: SERVE TEA
-   Tap teapot, then tap cups.
-================================= */
+function gameHeader(title,instruction) {
+return `
+<div class="task-title">
+<strong>${title}</strong>
+<span class="en">${instruction}</span>
+</div>`;
+}
+
+/* DRAG AND DROP ENGINE */
+
+let activeDrag=null;
+let selectedDrag=null;
+
+function setupDrag() {
+document.querySelectorAll(".drag-item").forEach(item=>{
+
+item.addEventListener("pointerdown",e=>{
+if(item.classList.contains("placed"))return;
+activeDrag=item;
+item.classList.add("dragging");
+});
+
+item.addEventListener("pointerup",e=>{
+if(!activeDrag)return;
+
+const target=document.elementFromPoint(e.clientX,e.clientY);
+const slot=target?.closest(".drop-slot");
+
+if(slot && !slot.classList.contains("filled")){
+placeItem(activeDrag,slot);
+}
+
+activeDrag.classList.remove("dragging");
+activeDrag=null;
+});
+
+item.addEventListener("click",()=>{
+if(item.classList.contains("placed"))return;
+
+selectedDrag=item;
+document.querySelectorAll(".drag-item").forEach(i=>i.classList.remove("dragging"));
+item.classList.add("dragging");
+
+document.querySelectorAll(".drop-slot").forEach(slot=>{
+slot.classList.add("over");
+});
+});
+});
+
+document.querySelectorAll(".drop-slot").forEach(slot=>{
+slot.addEventListener("click",()=>{
+if(!selectedDrag || slot.classList.contains("filled"))return;
+placeItem(selectedDrag,slot);
+selectedDrag=null;
+document.querySelectorAll(".drop-slot").forEach(s=>s.classList.remove("over"));
+});
+});
+}
+
+function placeItem(item,slot) {
+if(!item || !slot || slot.classList.contains("filled"))return;
+
+slot.innerHTML=item.dataset.label || "";
+slot.classList.add("filled");
+item.classList.add("placed");
+item.classList.remove("dragging");
+selectedDrag=null;
+checkMiniGameProgress();
+}
+
+/* MINI GAME 1: SERVE TEA */
 
 function renderServeTea(card) {
-  miniGameData.served = [];
+miniGameData={placed:0,total:3};
 
-  card.innerHTML = `
-    ${gameHeader("幫客人斟茶","Serve tea to the guests")}
-    <div class="game-area">
-      <p>先選擇茶壺，再幫客人斟茶。</p>
-      <div class="interaction-row">
-        <button class="game-object" id="teapotButton">
-          🫖<small>茶壺</small>
-        </button>
-      </div>
-      <div class="tea-cups">
-        ${[0,1,2].map(i => `
-          <button class="game-object tea-cup" data-index="${i}">
-            🍵<small>茶杯 ${i+1}</small>
-          </button>
-        `).join("")}
-      </div>
-      <div class="game-instruction" id="serveStatus">請先選擇茶壺</div>
-    </div>
-  `;
+const objects=shuffle([
+{id:"teapot",label:"茶壺",en:"Teapot"},
+{id:"cup",label:"茶杯",en:"Teacup"},
+{id:"plate",label:"茶碟",en:"Saucer"}
+]);
 
-  let selected = false;
+card.innerHTML=`
+${gameHeader("準備好茶具","Drag the tea utensils to the table.")}
+<div class="drag-instruction">請將茶具放到枱面適當位置</div>
+<div class="drag-items">
+${objects.map(o=>`
+<div class="drag-item" data-label="${utensilSVG(o.id)}<small>${o.label}</small>">
+${utensilSVG(o.id)}<div>${o.label}</div>
+</div>`).join("")}
+</div>
+<div class="drop-area">
+${objects.map((o,i)=>`<div class="drop-slot" data-index="${i}"><small>放置位置</small></div>`).join("")}
+</div>`;
 
-  document.getElementById("teapotButton").onclick = () => {
-    selected = true;
-    document.getElementById("teapotButton").classList.add("active");
-    document.getElementById("serveStatus").textContent = "請選擇茶杯";
-  };
-
-  document.querySelectorAll(".tea-cup").forEach(btn => {
-    btn.onclick = () => {
-      if(!selected || btn.classList.contains("done")) return;
-
-      btn.classList.add("done");
-      btn.innerHTML = `🍵<small>已斟茶</small>`;
-
-      miniGameData.served.push(btn.dataset.index);
-
-      if(miniGameData.served.length === 3) {
-        completeMiniGame("茶已經斟好！");
-      }
-    };
-  });
-
-  speak("幫客人斟茶。先選擇茶壺，再選擇茶杯。");
+setupDrag();
 }
 
-/* =================================
-   GAME 2: ARRANGE TEA SET
-   Drag or tap to place items.
-================================= */
+/* MINI GAME 2: ARRANGE TEA SET */
 
 function renderArrangeTea(card) {
-  const items = shuffle(teaItems.slice(0,3));
-  const slots = shuffle([0,1,2]);
+miniGameData={placed:0,total:4};
 
-  miniGameData.placed = [];
+const objects=shuffle([
+{id:"teapot",label:"茶壺"},
+{id:"cup",label:"茶杯"},
+{id:"chopsticks",label:"筷子"},
+{id:"plate",label:"餐碟"}
+]);
 
-  card.innerHTML = `
-    ${gameHeader("整理茶具","Arrange the tea set")}
-    <div class="game-area">
-      <p>將茶具放到茶枱上。</p>
+card.innerHTML=`
+${gameHeader("安排飲茶枱面","Arrange the tea set for your guests.")}
+<div class="drag-instruction">將物品拖到枱面，準備開始飲茶</div>
+<div class="drag-items">
+${objects.map(o=>`
+<div class="drag-item" data-label="${utensilSVG(o.id)}<small>${o.label}</small>">
+${utensilSVG(o.id)}<div>${o.label}</div>
+</div>`).join("")}
+</div>
+<div class="drop-area">
+${objects.map(()=>`<div class="drop-slot"><small>放置茶具</small></div>`).join("")}
+</div>`;
 
-      <div class="arrange-items" id="arrangeItems">
-        ${items.map(item => `
-          <button class="game-object arrange-item"
-            draggable="true"
-            data-id="${item.id}">
-            ${item.emoji}<small>${item.name}</small>
-          </button>
-        `).join("")}
-      </div>
-
-      <div class="table-area">
-        ${slots.map((slot,i) => `
-          <div class="arrange-slot" data-slot="${i}">＋</div>
-        `).join("")}
-      </div>
-
-      <div class="game-instruction" id="arrangeStatus">
-        拖曳茶具，或先選擇茶具再選擇空位。
-      </div>
-    </div>
-  `;
-
-  let selectedItem = null;
-
-  const itemButtons = document.querySelectorAll(".arrange-item");
-  const slotButtons = document.querySelectorAll(".arrange-slot");
-
-  function placeItem(item,slot) {
-    if(!item || slot.classList.contains("filled")) return;
-
-    const id = item.dataset.id;
-    const data = teaItems.find(x => x.id === id);
-
-    slot.classList.add("filled");
-    slot.innerHTML = `${data.emoji}<small>${data.name}</small>`;
-
-    item.disabled = true;
-    item.classList.add("done");
-
-    miniGameData.placed.push(id);
-    selectedItem = null;
-
-    if(miniGameData.placed.length === 3) {
-      completeMiniGame("茶具整理好了！");
-    }
-  }
-
-  itemButtons.forEach(item => {
-    item.onclick = () => {
-      selectedItem = item;
-      itemButtons.forEach(b => b.classList.remove("active"));
-      item.classList.add("active");
-    };
-
-    item.ondragstart = e => {
-      e.dataTransfer.setData("item",item.dataset.id);
-    };
-  });
-
-  slotButtons.forEach(slot => {
-    slot.onclick = () => {
-      if(selectedItem) placeItem(selectedItem,slot);
-    };
-
-    slot.ondragover = e => e.preventDefault();
-
-    slot.ondrop = e => {
-      e.preventDefault();
-      const id = e.dataTransfer.getData("item");
-      const item = [...itemButtons].find(b => b.dataset.id === id);
-      if(item) placeItem(item,slot);
-    };
-  });
-
-  speak("請將茶具整理到茶枱上。你可以拖曳茶具，或者先選擇茶具再選擇空位。");
+setupDrag();
 }
 
-/* =================================
-   GAME 3: MATCH DIM SUM
-   Find identical pairs.
-================================= */
+/* MINI GAME 3: MATCH DIM SUM TO PLATES */
 
 function renderMatchDimSum(card) {
-  const selectedFoods = shuffle(foods).slice(0,3);
+miniGameData={placed:0,total:3};
 
-  let cards = shuffle([
-    ...selectedFoods,
-    ...selectedFoods
-  ]);
+const selected=shuffle(foods).slice(0,3);
 
-  miniGameData.selected = [];
-  miniGameData.matched = [];
+card.innerHTML=`
+${gameHeader("準備點心上枱","Drag the dim sum onto the serving plates.")}
+<div class="drag-instruction">將點心放到餐碟上</div>
+<div class="drag-items">
+${selected.map(f=>`
+<div class="drag-item" data-label="${foodSVG(f.id)}<small>${f.cn}</small>">
+${foodSVG(f.id)}
+<div>${f.cn}</div>
+</div>`).join("")}
+</div>
+<div class="drop-area">
+${selected.map(()=>`
+<div class="drop-slot">
+${utensilSVG("plate")}
+<small>餐碟</small>
+</div>`).join("")}
+</div>`;
 
-  card.innerHTML = `
-    ${gameHeader("點心配對","Match the dim sum")}
-    <div class="game-area">
-      <p>找出相同的點心。</p>
-      <div class="match-grid">
-        ${cards.map((food,i) => `
-          <button class="match-card" data-index="${i}">
-            ❔
-          </button>
-        `).join("")}
-      </div>
-      <div class="game-instruction">找出三組相同的點心。</div>
-    </div>
-  `;
-
-  const buttons = [...document.querySelectorAll(".match-card")];
-
-  buttons.forEach((btn,i) => {
-    btn.onclick = () => {
-      if(btn.classList.contains("matched")) return;
-      if(miniGameData.selected.includes(i)) return;
-      if(miniGameData.selected.length >= 2) return;
-
-      btn.innerHTML = `
-        ${cards[i].emoji}
-        <small>${cards[i].cn}</small>
-      `;
-
-      btn.classList.add("selected");
-      miniGameData.selected.push(i);
-
-      if(miniGameData.selected.length === 2) {
-        const [a,b] = miniGameData.selected;
-
-        if(cards[a].id === cards[b].id) {
-          buttons[a].classList.add("matched");
-          buttons[b].classList.add("matched");
-
-          miniGameData.matched.push(cards[a].id);
-          miniGameData.selected = [];
-
-          if(miniGameData.matched.length === 3) {
-            setTimeout(() => completeMiniGame("所有點心都配對好了！"),350);
-          }
-        } else {
-          setTimeout(() => {
-            [a,b].forEach(index => {
-              buttons[index].innerHTML = "❔";
-              buttons[index].classList.remove("selected");
-            });
-
-            miniGameData.selected = [];
-          },700);
-        }
-      }
-    };
-  });
-
-  speak("請找出相同的點心，配對所有點心。");
+setupDrag();
 }
 
-/* =================================
-   GAME 4: MAKE TEA
-   Complete a sequence of actions.
-================================= */
+/* MINI GAME 4: MAKE TEA */
 
 function renderMakeTea(card) {
-  const steps = [
-    {id:"leaves",name:"放入茶葉",emoji:"🍃",instruction:"請先放入茶葉。"},
-    {id:"water",name:"加入熱水",emoji:"💧",instruction:"請加入熱水。"},
-    {id:"pour",name:"倒出茶水",emoji:"🫖",instruction:"最後將茶倒進茶杯。"}
-  ];
+miniGameData={placed:0,total:3};
 
-  miniGameData.steps = steps;
-  miniGameStep = 0;
+const objects=shuffle([
+{id:"tea",label:"茶葉"},
+{id:"water",label:"熱水"},
+{id:"cup",label:"茶杯"}
+]);
 
-  renderTeaStep(card);
+card.innerHTML=`
+${gameHeader("沖一壺好茶","Prepare everything for a cup of Chinese tea.")}
+<div class="drag-instruction">將材料拖到茶壺旁邊，準備沖茶</div>
+<div class="drag-items">
+${objects.map(o=>`
+<div class="drag-item" data-label="${utensilSVG(o.id)}<small>${o.label}</small>">
+${utensilSVG(o.id)}<div>${o.label}</div>
+</div>`).join("")}
+</div>
+<div class="drop-area">
+${objects.map(()=>`<div class="drop-slot"><small>放置物品</small></div>`).join("")}
+</div>`;
+
+setupDrag();
 }
 
-function renderTeaStep(card) {
-  const steps = miniGameData.steps;
-  const step = steps[miniGameStep];
+/* MINI GAME ROUTER */
 
-  if(!step) {
-    completeMiniGame("茶已經泡好了！");
-    return;
-  }
-
-  card.innerHTML = `
-    ${gameHeader("泡茶小幫手","Make the tea")}
-    <div class="game-area">
-      <div class="step-indicator">
-        ${steps.map((s,i) => `
-          <div class="step-dot ${i<=miniGameStep?"active":""}"></div>
-        `).join("")}
-      </div>
-
-      <div style="font-size:75px;margin:20px">${step.emoji}</div>
-
-      <h3>${step.name}</h3>
-      <p>${step.instruction}</p>
-
-      <button class="primary" id="teaAction">
-        ${step.name}
-      </button>
-    </div>
-  `;
-
-  document.getElementById("teaAction").onclick = () => {
-    miniGameStep++;
-    renderTeaStep(card);
-  };
-
-  speak(step.instruction);
+function renderMiniGame() {
+if(miniGameIndex>=currentMiniGames.length){
+activityDone=true;
+checkActivityEnd();
+return;
 }
 
-/* =================================
-   TEA PROGRESS TIMER
-================================= */
+const card=document.getElementById("taskCard");
+const type=currentMiniGames[miniGameIndex];
+
+if(type==="serveTea")renderServeTea(card);
+if(type==="arrangeTea")renderArrangeTea(card);
+if(type==="matchDimSum")renderMatchDimSum(card);
+if(type==="makeTea")renderMakeTea(card);
+
+/* Narrator reads instruction only. No options or performance comments. */
+const titles={
+serveTea:"準備好茶具。請將茶具放到枱面適當位置。",
+arrangeTea:"安排飲茶枱面。將物品拖到枱面。",
+matchDimSum:"準備點心上枱。將點心放到餐碟上。",
+makeTea:"沖一壺好茶。將材料拖到茶壺旁邊。"
+};
+
+speak(titles[type]);
+}
+
+function checkMiniGameProgress() {
+const total=document.querySelectorAll(".drop-slot").length;
+const filled=document.querySelectorAll(".drop-slot.filled").length;
+
+if(filled===total && total>0){
+completeMiniGame();
+}
+}
+
+function completeMiniGame() {
+stopSpeech();
+
+const card=document.getElementById("taskCard");
+card.innerHTML=`
+<div class="game-complete">
+<h2>準備好了！</h2>
+<p>茶樓活動繼續進行。</p>
+<button class="primary" onclick="nextMiniGame()">繼續 Continue</button>
+</div>`;
+
+speak("準備好了。");
+}
+
+/* BREWING TIMER */
 
 function startProgress() {
-  clearInterval(brewTimer);
+clearInterval(brewTimer);
 
-  const duration = levels[levelIndex].brew * 1000;
-  const start = Date.now();
+const duration=levels[levelIndex].brew*1000;
+const start=Date.now();
 
-  document.getElementById("teaBar").style.width = "0%";
+brewTimer=setInterval(()=>{
+const percentage=Math.min(100,(Date.now()-start)/duration*100);
+document.getElementById("teaBar").style.width=percentage+"%";
 
-  brewTimer = setInterval(() => {
-    const elapsed = Date.now() - start;
-    const percentage = Math.min(100,elapsed/duration*100);
-
-    document.getElementById("teaBar").style.width =
-      percentage + "%";
-
-    if(percentage >= 100) {
-      clearInterval(brewTimer);
-      brewDone = true;
-      checkActivityEnd();
-    }
-  },80);
+if(percentage>=100){
+clearInterval(brewTimer);
+brewDone=true;
+checkActivityEnd();
+}
+},100);
 }
 
 function checkActivityEnd() {
-  if(activityDone && brewDone) {
-    showRecall();
-  }
+if(activityDone && brewDone)showRecall();
 }
 
-/* =================================
-   RECALL
-================================= */
+/* RECALL GAME */
 
 function showRecall() {
-  clearInterval(brewTimer);
-  clearTimeout(activityTimer);
+stopSpeech();
+clearInterval(brewTimer);
 
-  selectedFoods = [];
-  selectedChoice = null;
+selectedFoods=[];
+selectedChoice=null;
 
-  const distractors = shuffle(
-    foods.filter(f => !targets.some(t => t.id === f.id))
-  ).slice(0,CHOICE_COUNT-targets.length);
+const distractors=shuffle(
+foods.filter(f=>!targets.some(t=>t.id===f.id))
+).slice(0,CHOICE_COUNT-targets.length);
 
-  recallOptions = shuffle([...targets,...distractors]);
+recallOptions=shuffle([...targets,...distractors]);
 
-  showScreen("recallScreen");
-  renderRecall();
+showScreen("recallScreen");
+renderRecall();
 
-  speak("請揀返頭先見過嘅點心，拖入蒸籠。亦可以先點選點心，再點蒸籠。完成後按完成。");
+speak("請揀返頭先見過嘅點心，拖入蒸籠。亦可以先點選點心，再點蒸籠。完成後按完成。");
 }
 
 function renderRecall() {
-  const steamer = document.getElementById("steamer");
-  steamer.innerHTML = "";
+const steamer=document.getElementById("steamer");
+steamer.innerHTML="";
 
-  for(let i=0;i<currentTargetCount;i++) {
-    const slot = document.createElement("div");
-    slot.className = "steamer-slot";
+for(let i=0;i<currentTargetCount;i++){
+const slot=document.createElement("div");
+slot.className="steamer-slot";
 
-    const foodId = selectedFoods[i];
+const foodId=selectedFoods[i];
 
-    if(foodId) {
-      slot.classList.add("filled");
-      slot.textContent = foodInfo(foodId).emoji;
-    }
+if(foodId){
+slot.classList.add("filled");
+slot.innerHTML=foodSVG(foodId);
+}
 
-    steamer.appendChild(slot);
-  }
+steamer.appendChild(slot);
+}
 
-  steamer.ondragover = e => e.preventDefault();
+steamer.ondragover=e=>e.preventDefault();
 
-  steamer.ondrop = e => {
-    e.preventDefault();
-    const id = e.dataTransfer.getData("food");
-    if(id) addFood(id);
-  };
+steamer.ondrop=e=>{
+e.preventDefault();
+const id=e.dataTransfer.getData("food");
+if(id)addFood(id);
+};
 
-  steamer.onclick = () => {
-    if(selectedChoice) {
-      addFood(selectedChoice);
-      selectedChoice = null;
-    }
-  };
+steamer.onclick=()=>{
+if(selectedChoice){
+addFood(selectedChoice);
+selectedChoice=null;
+}
+};
 
-  renderChoices();
+renderChoices();
 }
 
 function renderChoices() {
-  const grid = document.getElementById("choiceGrid");
-  grid.innerHTML = "";
+const grid=document.getElementById("choiceGrid");
+grid.innerHTML="";
 
-  recallOptions.forEach(food => {
-    const isUsed = selectedFoods.includes(food.id);
+recallOptions.forEach(food=>{
+const isUsed=selectedFoods.includes(food.id);
 
-    const card = document.createElement("div");
-    card.className = "choice" + (isUsed?" used":"");
-    card.draggable = !isUsed;
-    card.innerHTML = foodHTML(food);
+const card=document.createElement("div");
+card.className="choice"+(isUsed?" used":"");
+card.draggable=!isUsed;
 
-    card.onclick = () => {
-      if(isUsed) return;
+card.innerHTML=`
+${foodSVG(food.id)}
+<div class="food-name">${food.cn}</div>
+<div class="food-en">${food.en}</div>`;
 
-      selectedChoice = food.id;
+card.onclick=()=>{
+if(isUsed)return;
 
-      document.querySelectorAll(".choice").forEach(c =>
-        c.classList.remove("selected")
-      );
+selectedChoice=food.id;
+document.querySelectorAll(".choice").forEach(c=>c.classList.remove("selected"));
+card.classList.add("selected");
+};
 
-      card.classList.add("selected");
-    };
+card.ondragstart=e=>{
+if(isUsed){e.preventDefault();return;}
+e.dataTransfer.setData("food",food.id);
+};
 
-    card.ondragstart = e => {
-      if(isUsed) {
-        e.preventDefault();
-        return;
-      }
-      e.dataTransfer.setData("food",food.id);
-    };
-
-    grid.appendChild(card);
-  });
+grid.appendChild(card);
+});
 }
 
 function addFood(id) {
-  if(selectedFoods.includes(id)) return;
-  if(selectedFoods.length >= currentTargetCount) return;
+if(selectedFoods.includes(id))return;
+if(selectedFoods.length>=currentTargetCount)return;
 
-  selectedFoods.push(id);
-  selectedChoice = null;
-
-  renderRecall();
+selectedFoods.push(id);
+selectedChoice=null;
+renderRecall();
 }
 
 function undoFood() {
-  if(selectedFoods.length === 0) return;
-
-  selectedFoods.pop();
-  selectedChoice = null;
-
-  renderRecall();
+if(selectedFoods.length===0)return;
+selectedFoods.pop();
+selectedChoice=null;
+renderRecall();
 }
 
-/* =================================
-   RESULTS & ADAPTIVE DIFFICULTY
-================================= */
+/* ADAPTIVE DIFFICULTY */
 
 function submitRecall() {
-  if(selectedFoods.length === 0) {
-    speak("請先選擇點心。");
-    return;
-  }
+const recalled=selectedFoods.filter(id=>
+targets.some(t=>t.id===id)
+).length;
 
-  const recalled = selectedFoods.filter(id =>
-    targets.some(t => t.id === id)
-  ).length;
+const accuracy=recalled/targets.length;
+totalRemembered+=recalled;
 
-  const accuracy = recalled / targets.length;
+/*
+Difficulty adjusts silently.
+No narrator announcement about performance or difficulty.
+*/
 
-  totalRemembered += recalled;
+let adjustment=0;
 
-  let adjustment = 0;
+if(accuracy>=0.8)adjustment=1;
+else if(accuracy<0.5)adjustment=-1;
 
-  if(accuracy >= 0.8) adjustment = 1;
-  else if(accuracy < 0.5) adjustment = -1;
+currentTargetCount=Math.max(
+MIN_TARGETS,
+Math.min(MAX_TARGETS,currentTargetCount+adjustment)
+);
 
-  if(levelIndex < 3) {
-    currentTargetCount = Math.max(
-      MIN_TARGETS,
-      Math.min(MAX_TARGETS,currentTargetCount+adjustment)
-    );
-
-    levelIndex++;
-    startLevel();
-  } else {
-    finishGame();
-  }
+if(levelIndex<3){
+levelIndex++;
+startLevel();
+}else{
+finishGame();
+}
 }
 
-/* =================================
-   FINISH
-================================= */
+/* END GAME */
 
 function finishGame() {
-  showScreen("finalScreen");
+stopSpeech();
+showScreen("finalScreen");
 
-  const totalTime = Math.floor((Date.now()-startTime)/1000);
-  const mins = Math.floor(totalTime/60);
-  const secs = totalTime%60;
+const totalTime=Math.floor((Date.now()-startTime)/1000);
+const mins=Math.floor(totalTime/60);
+const secs=totalTime%60;
 
-  document.getElementById("finalScore").textContent =
-    `${totalRemembered} / ${totalPresented}`;
+document.getElementById("finalScore").textContent=
+`${totalRemembered} / ${totalPresented}`;
 
-  document.getElementById("finalTime").textContent =
-    `${mins} 分 ${secs} 秒`;
+document.getElementById("finalTime").textContent=
+`${mins} 分 ${secs} 秒`;
 
-  speak(`完成飲茶之旅！你記住了 ${totalRemembered} 款點心。總時間 ${mins} 分 ${secs} 秒。`);
+speak(`完成飲茶之旅！你記住了 ${totalRemembered} 款點心。`);
 }
 
 </script>
