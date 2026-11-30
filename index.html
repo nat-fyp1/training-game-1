@@ -12,7 +12,7 @@ body {
   margin: 0;
   background: #f4efe3;
   color: #435345;
-  font-family: "Noto Sans TC", sans-serif;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
 button {
@@ -70,7 +70,6 @@ h1, h2, h3 { margin-top: 0; }
 .hidden { display: none !important; }
 
 /* Opening */
-
 .welcome {
   text-align: center;
   padding: 10px 0 20px;
@@ -93,7 +92,6 @@ h1, h2, h3 { margin-top: 0; }
 }
 
 /* Header */
-
 .topbar {
   display: flex;
   justify-content: space-between;
@@ -127,7 +125,6 @@ h1, h2, h3 { margin-top: 0; }
 .dot.active { background: #738866; }
 
 /* Memory stage */
-
 .memory-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -161,7 +158,6 @@ h1, h2, h3 { margin-top: 0; }
 }
 
 /* Brewing mini games */
-
 .brew-header {
   text-align: center;
   margin-bottom: 16px;
@@ -254,7 +250,6 @@ h1, h2, h3 { margin-top: 0; }
 }
 
 /* Recall screen */
-
 .recall-layout {
   display: grid;
   grid-template-columns: minmax(280px, .9fr) minmax(350px, 1.1fr);
@@ -383,7 +378,6 @@ h1, h2, h3 { margin-top: 0; }
 }
 
 /* End screen */
-
 .final-result {
   text-align: center;
   padding: 30px 10px;
@@ -439,7 +433,6 @@ h1, h2, h3 { margin-top: 0; }
   .task-card { padding: 15px; }
   .task-option { font-size: 15px; padding: 10px 6px; }
 }
-
 </style>
 </head>
 
@@ -537,7 +530,6 @@ h1, h2, h3 { margin-top: 0; }
     </div>
 
     <div class="recall-layout">
-
       <!-- Left: Steamer -->
       <div class="steamer-column">
         <h3>蒸籠</h3>
@@ -552,7 +544,6 @@ h1, h2, h3 { margin-top: 0; }
         <div class="en">Dim Sum Choices</div>
         <div id="choiceGrid" class="choice-grid"></div>
       </div>
-
     </div>
 
     <div class="recall-controls">
@@ -580,11 +571,9 @@ h1, h2, h3 { margin-top: 0; }
 </div>
 
 <script>
-
 /* ================================
    FOOD DATA
 ================================ */
-
 const foods = [
   {id:"har_gow", cn:"蝦餃", en:"Har Gow"},
   {id:"siu_mai", cn:"燒賣", en:"Siu Mai"},
@@ -606,11 +595,9 @@ const foods = [
 
 /* ================================
    FOOD ILLUSTRATIONS
-   Simple inline SVG illustrations
 ================================ */
-
 function foodSVG(id) {
-  const common = `viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg"`;
+  const common = 'viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg"';
 
   const drawings = {
     har_gow: `
@@ -675,14 +662,20 @@ function foodSVG(id) {
       <rect x="30" y="35" width="62" height="34" rx="17" transform="rotate(-15 60 50)" fill="#d5a365" stroke="#b4814d" stroke-width="3"/>
       <path d="M40 39 Q58 48 79 44 M37 52 Q58 60 81 55" stroke="#edcc98" stroke-width="3" fill="none"/>
     `,
-    sesame_ball: `
-      <ellipse cx="60" cy="77" rx="42" ry="12" fill="#e5d6bb"/>
-      <circle cx="60" cy="50" r="30" fill="#d5a76b" stroke="#b88b54" stroke-width="3"/>
-      ${Array.from({length:18},(_,i)=>{
-        const a=i*Math.PI/9;
-        return `<ellipse cx="${60+24*Math.cos(a)}" cy="${50+24*Math.sin(a)}" rx="2.5" ry="4" fill="#f5e3c1" transform="rotate(${i*20} ${60+24*Math.cos(a)} ${50+24*Math.sin(a)})"/>`;
-      }).join("")}
-    `,
+    sesame_ball: (() => {
+      let seeds = "";
+      for (let i = 0; i < 18; i++) {
+        const a = i * Math.PI / 9;
+        const cx = 60 + 24 * Math.cos(a);
+        const cy = 50 + 24 * Math.sin(a);
+        seeds += `<ellipse cx="${cx}" cy="${cy}" rx="2.5" ry="4" fill="#f5e3c1" transform="rotate(${i*20} ${cx} ${cy})"/>`;
+      }
+      return `
+        <ellipse cx="60" cy="77" rx="42" ry="12" fill="#e5d6bb"/>
+        <circle cx="60" cy="50" r="30" fill="#d5a76b" stroke="#b88b54" stroke-width="3"/>
+        ${seeds}
+      `;
+    })(),
     lotus_bun: `
       <ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/>
       <path d="M30 67 Q25 43 40 31 Q53 18 68 26 Q89 30 90 52 Q88 68 74 73Z" fill="#e6cda9" stroke="#b99568" stroke-width="3"/>
@@ -712,7 +705,6 @@ function foodSVG(id) {
 /* ================================
    LEVEL SETTINGS
 ================================ */
-
 const levels = [
   {targets:3, choices:5, brew:8},
   {targets:3, choices:6, brew:10},
@@ -722,10 +714,7 @@ const levels = [
 
 /* ================================
    MINI-GAME TASKS
-   Natural dim sum / tea house
-   No right/wrong answer feedback
 ================================ */
-
 const activities = [
   [
     {
@@ -741,7 +730,6 @@ const activities = [
       options:["茶杯","筷子","茶壺","餐碟"]
     }
   ],
-
   [
     {
       type:"scene",
@@ -762,7 +750,6 @@ const activities = [
       options:["點心","一碟小食","多一杯茶","同朋友傾偈"]
     }
   ],
-
   [
     {
       type:"scene",
@@ -783,7 +770,6 @@ const activities = [
       options:["睇下係邊款點心","分俾大家","放喺枱上方便取用","等大家一齊開始食"]
     }
   ],
-
   [
     {
       type:"scene",
@@ -809,7 +795,6 @@ const activities = [
 /* ================================
    GAME STATE
 ================================ */
-
 let levelIndex = 0;
 let targets = [];
 let recallOptions = [];
@@ -826,7 +811,7 @@ let startTime = 0;
 let totalRemembered = 0;
 
 function shuffle(arr) {
-  return [...arr].sort(() => Math.random() - .5);
+  return [...arr].sort(() => Math.random() - 0.5);
 }
 
 function foodInfo(id) {
@@ -835,31 +820,20 @@ function foodInfo(id) {
 
 function speak(text) {
   if (!("speechSynthesis" in window)) return;
-
   speechSynthesis.cancel();
-
   const msg = new SpeechSynthesisUtterance(text);
   msg.lang = "zh-HK";
-  msg.rate = .9;
+  msg.rate = 0.9;
   msg.pitch = 1;
-
   speechSynthesis.speak(msg);
 }
 
 /* ================================
    SCREEN MANAGEMENT
 ================================ */
-
 function hideAllScreens() {
-  [
-    "welcomeScreen",
-    "memoryScreen",
-    "activityScreen",
-    "recallScreen",
-    "finalScreen"
-  ].forEach(id => {
-    document.getElementById(id).classList.add("hidden");
-  });
+  ["welcomeScreen", "memoryScreen", "activityScreen", "recallScreen", "finalScreen"]
+    .forEach(id => document.getElementById(id).classList.add("hidden"));
 }
 
 function showScreen(id) {
@@ -870,8 +844,7 @@ function showScreen(id) {
 function updateDots() {
   const container = document.getElementById("progressDots");
   container.innerHTML = "";
-
-  for(let i=0;i<4;i++) {
+  for (let i = 0; i < 4; i++) {
     const dot = document.createElement("div");
     dot.className = "dot" + (i === levelIndex ? " active" : "");
     container.appendChild(dot);
@@ -880,13 +853,12 @@ function updateDots() {
 
 function updateLevelLabel() {
   document.getElementById("levelLabel").textContent =
-    `第 ${levelIndex+1} 關 / Level ${levelIndex+1}`;
+    `第 ${levelIndex + 1} 關 / Level ${levelIndex + 1}`;
 }
 
 /* ================================
    START GAME
 ================================ */
-
 function startGame() {
   speechSynthesis?.cancel();
   levelIndex = 0;
@@ -906,14 +878,11 @@ function restartGame() {
 
   document.getElementById("gameScreen").classList.add("hidden");
   document.getElementById("welcomeScreen").classList.remove("hidden");
-
-  startGame();
 }
 
 /* ================================
    LEVEL
 ================================ */
-
 function startLevel() {
   clearInterval(brewTimer);
   clearTimeout(activityTimer);
@@ -936,46 +905,36 @@ function startLevel() {
   targets.forEach(food => {
     const card = document.createElement("div");
     card.className = "food-card";
-
     card.innerHTML = `
       ${foodSVG(food.id)}
       <div class="food-name">${food.cn}</div>
       <div class="food-en">${food.en}</div>
     `;
-
     grid.appendChild(card);
   });
 
   speak(`第 ${levelIndex + 1} 關。請記住以下點心：${targets.map(food => food.cn).join("、")}。記好後按我記住了。`);
 }
 
-
 /* ================================
-   MINI-GAME START
+   MINI-GAME
 ================================ */
-
 function startActivity() {
   activityIndex = 0;
   activityDone = false;
   brewDone = false;
 
   showScreen("activityScreen");
-
   renderActivity();
   startProgress();
 }
 
-/* ================================
-   MINI-GAME DISPLAY
-================================ */
-
 function renderActivity() {
   const list = activities[levelIndex];
   const task = list[activityIndex];
-
   const card = document.getElementById("taskCard");
 
-  if(!task) {
+  if (!task) {
     activityDone = true;
     checkActivityEnd();
     return;
@@ -996,32 +955,22 @@ function renderActivity() {
     const btn = document.createElement("button");
     btn.className = "task-option";
     btn.innerHTML = option;
-
     btn.onclick = () => answerActivity(btn);
-
     optionsDiv.appendChild(btn);
   });
 
   speak(`${task.title}。選項有：${task.options.join("、")}。請揀一個答案。`);
 }
 
-/* ================================
-   MINI-GAME ANSWER
-
-   No correct/wrong feedback.
-   No correct-answer reveal.
-================================ */
-
 function answerActivity(btn) {
   const buttons = document.querySelectorAll(".task-option");
-
   buttons.forEach(b => b.disabled = true);
   btn.classList.add("chosen");
 
   activityIndex++;
 
   activityTimer = setTimeout(() => {
-    if(activityIndex >= activities[levelIndex].length) {
+    if (activityIndex >= activities[levelIndex].length) {
       activityDone = true;
       checkActivityEnd();
     } else {
@@ -1030,24 +979,17 @@ function answerActivity(btn) {
   }, 250);
 }
 
-/* ================================
-   TEA PROGRESS
-   Tasks run concurrently with timer.
-================================ */
-
 function startProgress() {
   clearInterval(brewTimer);
-
   const duration = levels[levelIndex].brew * 1000;
   const start = Date.now();
 
   brewTimer = setInterval(() => {
     const elapsed = Date.now() - start;
     const percentage = Math.min(100, elapsed / duration * 100);
-
     document.getElementById("teaBar").style.width = percentage + "%";
 
-    if(percentage >= 100) {
+    if (percentage >= 100) {
       clearInterval(brewTimer);
       brewDone = true;
       checkActivityEnd();
@@ -1056,7 +998,7 @@ function startProgress() {
 }
 
 function checkActivityEnd() {
-  if(activityDone && brewDone) {
+  if (activityDone && brewDone) {
     showRecall();
   }
 }
@@ -1064,7 +1006,6 @@ function checkActivityEnd() {
 /* ================================
    RECALL
 ================================ */
-
 function showRecall() {
   clearInterval(brewTimer);
   clearTimeout(activityTimer);
@@ -1086,31 +1027,27 @@ function renderRecall() {
   const steamer = document.getElementById("steamer");
   steamer.innerHTML = "";
 
-  for(let i=0;i<levels[levelIndex].targets;i++) {
+  for (let i = 0; i < levels[levelIndex].targets; i++) {
     const slot = document.createElement("div");
     slot.className = "steamer-slot";
     slot.dataset.index = i;
 
     const foodId = selectedFoods[i];
-
-    if(foodId) {
+    if (foodId) {
       slot.classList.add("filled");
       slot.innerHTML = foodSVG(foodId);
     }
-
     steamer.appendChild(slot);
   }
 
   steamer.ondragover = e => e.preventDefault();
-
   steamer.ondrop = e => {
     e.preventDefault();
     const id = e.dataTransfer.getData("food");
-    if(id) addFood(id);
+    if (id) addFood(id);
   };
-
   steamer.onclick = () => {
-    if(selectedChoice) {
+    if (selectedChoice) {
       addFood(selectedChoice);
       selectedChoice = null;
     }
@@ -1125,7 +1062,6 @@ function renderChoices() {
 
   recallOptions.forEach(food => {
     const isUsed = selectedFoods.includes(food.id);
-
     const card = document.createElement("div");
     card.className = "choice" + (isUsed ? " used" : "");
     card.draggable = !isUsed;
@@ -1137,16 +1073,14 @@ function renderChoices() {
     `;
 
     card.onclick = () => {
-      if(isUsed) return;
-
+      if (isUsed) return;
       selectedChoice = food.id;
-
       document.querySelectorAll(".choice").forEach(c => c.classList.remove("selected"));
       card.classList.add("selected");
     };
 
     card.ondragstart = e => {
-      if(isUsed) {
+      if (isUsed) {
         e.preventDefault();
         return;
       }
@@ -1157,45 +1091,32 @@ function renderChoices() {
   });
 }
 
-/* Add food to first available steamer slot */
-
 function addFood(id) {
-  if(selectedFoods.includes(id)) return;
-
+  if (selectedFoods.includes(id)) return;
   const max = levels[levelIndex].targets;
-  if(selectedFoods.length >= max) return;
+  if (selectedFoods.length >= max) return;
 
   selectedFoods.push(id);
   selectedChoice = null;
-
   renderRecall();
 }
 
-/* Undo */
-
 function undoFood() {
-  if(selectedFoods.length === 0) return;
-
+  if (selectedFoods.length === 0) return;
   selectedFoods.pop();
   selectedChoice = null;
-
   renderRecall();
 }
 
 /* ================================
    RESULTS
 ================================ */
-
 function submitRecall() {
   totalRemembered += selectedFoods.filter(id =>
     targets.some(t => t.id === id)
   ).length;
 
-  const recalled = selectedFoods.filter(id =>
-    targets.some(t => t.id === id)
-  ).length;
-
-  if(levelIndex < 3) {
+  if (levelIndex < 3) {
     levelIndex++;
     startLevel();
   } else {
@@ -1210,14 +1131,11 @@ function finishGame() {
   const mins = Math.floor(totalTime / 60);
   const secs = totalTime % 60;
 
-  document.getElementById("finalScore").textContent =
-    `${totalRemembered} / 12`;
+  document.getElementById("finalScore").textContent = `${totalRemembered} / 12`;
+  document.getElementById("finalTime").textContent = `${mins} 分 ${secs} 秒`;
 
-  document.getElementById("finalTime").textContent =
-    `${mins} 分 ${secs} 秒`;
   speak(`完成飲茶之旅！你記住了 ${totalRemembered} 款點心。總時間 ${mins} 分 ${secs} 秒。`);
 }
-
 </script>
 </body>
 </html>
