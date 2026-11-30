@@ -1,1234 +1,673 @@
+
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>茶樓記憶遊戲</title>
+<title>茶樓記憶 | Yum Cha Memory</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #f4efe3;
-  color: #435345;
-  font-family: "Noto Sans TC", sans-serif;
+:root {
+  --cream:#f6f0e3;
+  --paper:#fffdf7;
+  --green:#526b4e;
+  --green2:#344a35;
+  --brown:#8c6846;
+  --text:#463b2f;
+  --muted:#7d7060;
+  --line:#dfd4bf;
+  --pale:#e8ecdf;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--cream);color:var(--text);
+  font-family:"PingFang HK","Microsoft JhengHei",Arial,sans-serif
+}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.screen{display:none;min-height:100vh;padding:18px}
+.screen.active{display:flex;align-items:center;justify-content:center}
+.panel{
+  width:min(1100px,100%);background:var(--paper);border:1px solid var(--line);
+  border-radius:24px;padding:25px;box-shadow:0 8px 28px #55442a0c
+}
+h1,h2,h3{color:var(--green2);margin-top:0}
+h1{font-size:clamp(27px,4vw,42px)}
+h2{font-size:clamp(21px,3vw,30px)}
+p{line-height:1.65}
+.small{font-size:14px;color:var(--muted)}
+.cn-en{line-height:1.5}
+.primary,.secondary{
+  border:0;border-radius:13px;padding:12px 23px;font-size:17px
+}
+.primary{background:var(--green);color:white}
+.primary:hover{background:var(--green2)}
+.secondary{background:#eee6d8;color:var(--text)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.center{text-align:center}
+.pill{
+  display:inline-block;background:var(--pale);color:var(--green2);
+  border-radius:30px;padding:7px 14px;font-weight:700
+}
+.progress-track{
+  height:12px;background:#e8dfd0;border-radius:20px;overflow:hidden;margin:15px 0
+}
+.progress-bar{
+  width:0;height:100%;background:var(--green);transition:width .15s linear
 }
 
-button {
-  font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
+/* Welcome */
+.welcome{max-width:850px;text-align:center}
+.welcome-art{display:flex;justify-content:center;align-items:center;gap:24px;font-size:100px;margin:18px}
+.welcome-text{font-size:19px;max-width:650px;margin:20px auto;line-height:1.8}
+
+/* Cards */
+.food-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.memory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.food-card{
+  background:white;border:2px solid var(--line);border-radius:16px;
+  text-align:center;padding:10px 7px;min-width:0;user-select:none
 }
-
-button:disabled {
-  opacity: .65;
-  cursor: default;
+.food-card .icon{
+  height:76px;display:flex;align-items:center;justify-content:center;font-size:58px
 }
-
-.page {
-  max-width: 1050px;
-  margin: auto;
-  padding: 20px;
+.food-card .cn{font-size:17px;font-weight:700;margin-top:4px}
+.food-card .en{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:4px}
+.food-card.selected{border-color:var(--green);background:#f0f4e9}
+.food-card:active{transform:scale(.98)}
+/* Brewing */
+.brew-panel{max-width:850px;text-align:center}
+.brew-emoji{font-size:82px;margin:5px}
+.activity-box{
+  background:#faf6ed;border:1px solid var(--line);border-radius:18px;
+  padding:20px;margin:18px 0
 }
-
-.panel {
-  background: #fffdf7;
-  border: 2px solid #ded3b9;
-  border-radius: 22px;
-  padding: 24px;
-  box-shadow: 0 5px 15px #6b604015;
+.question{font-size:21px;font-weight:700;line-height:1.6;margin-bottom:15px}
+.activity-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.activity-option{
+  background:white;border:1px solid #d9cbb5;border-radius:12px;
+  padding:13px;font-size:16px;color:var(--text)
 }
-
-h1, h2, h3 { margin-top: 0; }
-
-.subtitle {
-  font-size: 15px;
-  color: #8a806d;
-  font-weight: normal;
+.activity-option:hover{background:#f0f3e9;border-color:var(--green)}
+/* Recall */
+.recall-panel{max-width:1150px}
+.recall-layout{
+  display:grid;grid-template-columns:minmax(280px,.82fr) minmax(0,1.18fr);
+  gap:22px;align-items:start
 }
-
-.primary {
-  background: #627b5b;
-  color: white;
-  border: none;
-  padding: 14px 30px;
-  border-radius: 30px;
-  font-size: 18px;
+.steamer-side{text-align:center}
+.steamer{
+  width:min(100%,360px);aspect-ratio:1/1;margin:0 auto;
+  border-radius:50%;border:12px solid #a77c4f;
+  background:repeating-radial-gradient(circle,#cba87c 0 4px,#bb9464 5px 8px);
+  box-shadow:inset 0 0 0 7px #e4c79c,inset 0 0 25px #8b6039;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  gap:7px;padding:18px;position:relative
 }
-
-.primary:hover { background: #50694a; }
-
-.secondary {
-  background: #f2e9d6;
-  border: 1px solid #d9c9aa;
-  color: #5b624e;
-  border-radius: 14px;
-  padding: 10px 18px;
+.steamer:before{
+  content:"";position:absolute;inset:5px;border-radius:50%;
+  border:2px solid #e2c397;pointer-events:none
 }
-
-.hidden { display: none !important; }
-
-/* Opening */
-
-.welcome {
-  text-align: center;
-  padding: 10px 0 20px;
+.slot{
+  z-index:1;border-radius:50%;background:#e3c69d99;
+  border:2px dashed #987247;display:flex;align-items:center;justify-content:center;
+  min-width:0;min-height:0;overflow:visible;position:relative
 }
-
-.welcome-art {
-  width: 100%;
-  max-width: 560px;
-  margin: 0 auto 10px;
+.slot.filled{border-style:solid;background:#f6e8d2}
+.slot .icon{
+  font-size:clamp(28px,5vw,48px);line-height:1;
+  transform:scale(1.2);display:flex;align-items:center;justify-content:center
 }
-
-.welcome h1 {
-  font-size: 32px;
-  margin-bottom: 8px;
+.slot .remove{
+  position:absolute;right:-5px;top:-5px;width:21px;height:21px;
+  border:0;border-radius:50%;background:#835e3c;color:white;font-size:13px;
+  padding:0;z-index:2
 }
-
-.welcome p {
-  color: #877d6b;
-  line-height: 1.8;
+.steamer-help{font-size:14px;color:var(--muted);margin:10px}
+.recall-food-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.recall-food-grid .food-card{cursor:grab;padding:7px 4px}
+.recall-food-grid .icon{height:60px;font-size:48px}
+.recall-food-grid .cn{font-size:15px}
+.recall-food-grid .en{font-size:11px}
+.recall-food-grid .food-card.used{opacity:.4;pointer-events:none}
+.recall-food-grid .food-card.selected{border-color:var(--green);background:#eef3e8}
+.recall-actions{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+/* Results */
+.result-panel{max-width:750px;text-align:center}
+.result-emoji{font-size:90px}
+.stat{background:#f5f1e7;border-radius:14px;padding:14px;margin:10px}
+.stat strong{font-size:28px;color:var(--green2);display:block}
+.level-list{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:15px}
+.level-dot{background:#e8ecdf;padding:8px 12px;border-radius:30px}
+.level-dot.done{background:var(--green);color:white}
+@media(max-width:700px){
+  .screen{padding:9px}
+  .panel{padding:16px;border-radius:17px}
+  .food-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .memory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .food-card .icon{height:60px;font-size:48px}
+  .food-card .cn{font-size:15px}
+  .food-card .en{font-size:11px}
+  .recall-layout{grid-template-columns:minmax(140px,.75fr) minmax(0,1.25fr);gap:10px}
+  .steamer{padding:9px;gap:4px;border-width:8px}
+  .recall-food-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .recall-food-grid .icon{height:48px;font-size:39px}
+  .recall-food-grid .cn{font-size:13px}
+  .recall-food-grid .en{font-size:10px}
+  .activity-options{grid-template-columns:1fr}
+  .question{font-size:18px}
+  .welcome-art{font-size:65px}
 }
-
-/* Header */
-
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
+@media(max-height:750px) and (min-width:701px){
+  .panel{padding:17px}
+  .food-card .icon{height:60px;font-size:48px}
+  .recall-food-grid .icon{height:48px;font-size:42px}
+  .steamer{max-width:300px}
 }
-
-.level-pill {
-  background: #e9e4d3;
-  border-radius: 20px;
-  padding: 8px 16px;
-  font-size: 14px;
-}
-
-.progress-dots {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  margin: 20px 0;
-}
-
-.dot {
-  height: 10px;
-  width: 10px;
-  border-radius: 50%;
-  background: #d7d0bd;
-}
-
-.dot.active { background: #738866; }
-
-/* Memory stage */
-
-.memory-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  max-width: 780px;
-  margin: 25px auto;
-}
-
-.food-card {
-  background: #f8f4e9;
-  border: 1px solid #e5dbc7;
-  border-radius: 17px;
-  padding: 12px;
-  text-align: center;
-}
-
-.food-card svg {
-  width: 100%;
-  max-width: 130px;
-  height: 100px;
-}
-
-.food-name {
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.food-en {
-  font-size: 14px;
-  color: #928873;
-}
-
-/* Brewing mini games */
-
-.brew-header {
-  text-align: center;
-  margin-bottom: 16px;
-}
-
-.brew-header h2 { margin-bottom: 6px; }
-
-.brew-scene {
-  background: #f3ecdc;
-  border-radius: 20px;
-  padding: 18px;
-  margin-bottom: 20px;
-}
-
-.tea-progress {
-  height: 12px;
-  background: #ded6c4;
-  border-radius: 20px;
-  overflow: hidden;
-  margin: 12px 0;
-}
-
-.tea-bar {
-  height: 100%;
-  width: 0%;
-  background: #80916b;
-  border-radius: 20px;
-  transition: width .1s linear;
-}
-
-.task-card {
-  background: #fffdf7;
-  border: 1px solid #e6dcc8;
-  border-radius: 18px;
-  padding: 24px;
-  min-height: 240px;
-}
-
-.task-title {
-  text-align: center;
-  margin-bottom: 20px;
-  line-height: 1.7;
-}
-
-.task-title .en {
-  display: block;
-  color: #928875;
-  font-size: 15px;
-  font-weight: normal;
-}
-
-.task-options {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.task-option {
-  background: #f5f0e5;
-  border: 1.5px solid #ddd2bd;
-  border-radius: 14px;
-  padding: 14px 10px;
-  color: #59644f;
-  font-size: 17px;
-  min-height: 58px;
-  transition: background .15s;
-}
-
-.task-option:hover {
-  background: #e9e5d7;
-}
-
-.task-option.chosen {
-  background: #dce5d4;
-  border-color: #809474;
-}
-
-.task-option .en {
-  display: block;
-  font-size: 14px;
-  color: #928875;
-  margin-top: 3px;
-}
-
-.task-hint {
-  text-align: center;
-  color: #978c79;
-  font-size: 14px;
-  margin-top: 16px;
-}
-
-/* Recall screen */
-
-.recall-layout {
-  display: grid;
-  grid-template-columns: minmax(280px, .9fr) minmax(350px, 1.1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.steamer-column, .choice-column {
-  background: #f6f1e5;
-  border-radius: 20px;
-  padding: 16px;
-}
-
-.steamer-column h3, .choice-column h3 {
-  text-align: center;
-  margin-bottom: 5px;
-}
-
-.steamer-column .en, .choice-column .en {
-  text-align: center;
-  color: #938873;
-  font-size: 14px;
-  margin-bottom: 12px;
-}
-
-.steamer {
-  width: 100%;
-  max-width: 340px;
-  aspect-ratio: 1;
-  margin: auto;
-  border-radius: 50%;
-  background:
-    repeating-radial-gradient(
-      circle at center,
-      transparent 0px,
-      transparent 26px,
-      #b98c5b 27px,
-      #b98c5b 30px,
-      transparent 31px,
-      transparent 38px
-    ),
-    linear-gradient(145deg, #d8b484, #bd8e60);
-  border: 9px solid #b88b5c;
-  box-shadow: inset 0 0 0 4px #e5c79d, 0 6px 12px #78604530;
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 10px;
-  padding: 17%;
-  touch-action: manipulation;
-}
-
-.steamer-slot {
-  border-radius: 50%;
-  background: #f1e2c9;
-  border: 3px solid #b98c5b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  min-width: 0;
-  min-height: 0;
-}
-
-.steamer-slot svg {
-  width: 100%;
-  height: 100%;
-}
-
-.steamer-slot.filled {
-  background: #fff9ed;
-}
-
-.steamer-tip {
-  text-align: center;
-  color: #897e6b;
-  font-size: 13px;
-  margin-top: 10px;
-}
-
-.choice-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-.choice {
-  border: 2px solid #e3d8c5;
-  background: #fffdf7;
-  border-radius: 14px;
-  padding: 8px;
-  text-align: center;
-  min-width: 0;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-}
-
-.choice svg {
-  width: 100%;
-  height: 85px;
-  display: block;
-}
-
-.choice .food-name { font-size: 16px; }
-.choice .food-en { font-size: 13px; }
-
-.choice.selected {
-  border-color: #839474;
-  background: #e5eadf;
-}
-
-.choice.used {
-  opacity: .4;
-}
-
-.choice[draggable="true"] { cursor: grab; }
-
-.recall-controls {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 18px 0;
-}
-
-/* End screen */
-
-.final-result {
-  text-align: center;
-  padding: 30px 10px;
-}
-
-.final-result h1 { font-size: 30px; }
-
-.result-box {
-  max-width: 450px;
-  margin: 25px auto;
-  background: #f4efe3;
-  border-radius: 18px;
-  padding: 24px;
-}
-
-.result-number {
-  font-size: 38px;
-  color: #647b5c;
-  margin: 10px;
-}
-
-@media (max-width: 680px) {
-  .page { padding: 12px; }
-  .panel { padding: 15px; }
-  .welcome h1 { font-size: 26px; }
-
-  .memory-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-
-  .recall-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  .steamer-column, .choice-column {
-    padding: 8px;
-  }
-
-  .steamer {
-    border-width: 5px;
-    padding: 16%;
-    gap: 5px;
-  }
-
-  .choice-grid { gap: 6px; }
-
-  .choice { padding: 4px; }
-  .choice svg { height: 64px; }
-  .food-name { font-size: 14px; }
-  .food-en { font-size: 12px; }
-  .choice .food-name { font-size: 13px; }
-  .choice .food-en { font-size: 11px; }
-
-  .task-card { padding: 15px; }
-  .task-option { font-size: 15px; padding: 10px 6px; }
-}
-
 </style>
 </head>
-
 <body>
-<div class="page">
 
 <!-- WELCOME -->
-<div id="welcomeScreen" class="panel welcome">
-  <div class="welcome-art">
-    <svg viewBox="0 0 600 350" width="100%" xmlns="http://www.w3.org/2000/svg">
-      <rect x="65" y="55" width="470" height="250" rx="25" fill="#e8ddc5"/>
-      <rect x="95" y="85" width="410" height="190" rx="15" fill="#738366"/>
-      <rect x="120" y="110" width="360" height="140" rx="12" fill="#f3e8d3"/>
-      <text x="300" y="160" text-anchor="middle" font-size="36" fill="#59694e" font-weight="bold">茶樓記憶</text>
-      <text x="300" y="194" text-anchor="middle" font-size="18" fill="#8b816d">DIM SUM MEMORY</text>
-
-      <!-- Teapot -->
-      <ellipse cx="165" cy="240" rx="45" ry="12" fill="#c4a175"/>
-      <rect x="128" y="200" width="74" height="35" rx="17" fill="#d8b98b"/>
-      <path d="M128 210 Q105 180 115 170 Q140 170 150 205" fill="#d8b98b" stroke="#b58d5d" stroke-width="4"/>
-      <path d="M202 207 Q232 192 224 215 Q217 232 203 228" fill="none" stroke="#b58d5d" stroke-width="6"/>
-      <ellipse cx="165" cy="197" rx="35" ry="9" fill="#e5c99f"/>
-      <path d="M152 185 Q146 165 157 150" stroke="#fff" stroke-width="5" fill="none" opacity=".5"/>
-      <path d="M175 183 Q180 165 174 155" stroke="#fff" stroke-width="5" fill="none" opacity=".5"/>
-
-      <!-- Bamboo steamer -->
-      <ellipse cx="405" cy="250" rx="75" ry="18" fill="#a87c4c"/>
-      <rect x="335" y="205" width="140" height="45" rx="14" fill="#d2a571" stroke="#a87c4c" stroke-width="5"/>
-      <ellipse cx="405" cy="205" rx="70" ry="19" fill="#e2bd8c" stroke="#a87c4c" stroke-width="5"/>
-      <ellipse cx="405" cy="205" rx="55" ry="12" fill="#f3e5c8"/>
-      <circle cx="382" cy="203" r="12" fill="#e7bd91"/>
-      <circle cx="407" cy="199" r="12" fill="#d8a574"/>
-      <circle cx="431" cy="204" r="12" fill="#e7bd91"/>
-      <path d="M390 185 Q380 170 392 157" fill="none" stroke="#fff" stroke-width="5" opacity=".5"/>
-      <path d="M420 184 Q432 168 420 154" fill="none" stroke="#fff" stroke-width="5" opacity=".5"/>
-
-      <rect x="95" y="275" width="410" height="12" rx="6" fill="#c4a175"/>
-    </svg>
-  </div>
-
-  <h1>茶樓記憶遊戲</h1>
-  <p>Dim Sum Memory Game</p>
-  <p>一齊飲茶，記住今日嘅點心。</p>
-  <p>Enjoy a cup of tea and remember the dim sum.</p>
-  <button class="primary" onclick="startGame()">開始遊戲 Start</button>
-</div>
-
-<!-- GAME -->
-<div id="gameScreen" class="hidden">
-
-  <div class="topbar">
-    <div>
-      <strong>茶樓記憶</strong>
-      <div class="subtitle">Dim Sum Memory</div>
+<section class="screen active" id="welcome">
+  <div class="panel welcome">
+    <div class="pill">茶樓記憶 · Yum Cha Memory</div>
+    <div class="welcome-art">
+      <span>🫖</span><span>🥢</span><span>🧺</span>
     </div>
-    <div class="level-pill" id="levelLabel"></div>
+    <h1>飲茶時間！</h1>
+    <p class="welcome-text">
+      歡迎嚟茶樓！每一關都會有幾款點心俾你記住。
+      等茶沖好之後，試下記得返頭先食過邊啲點心啦。
+      <br><span class="small">Welcome! Remember the dim sum, enjoy a few activities while the tea brews, then recall the dishes.</span>
+    </p>
+    <button class="primary" onclick="startGame()">開始飲茶 Start</button>
+    <div style="margin-top:15px">
+      <button class="secondary" onclick="toggleVoice()" id="voiceToggle">🔊 廣東話旁白：開啟</button>
+    </div>
   </div>
+</section>
 
-  <div class="progress-dots" id="progressDots"></div>
-
-  <!-- Memory -->
-  <div id="memoryScreen" class="panel hidden">
-    <div class="brew-header">
+<!-- MEMORIZE -->
+<section class="screen" id="memory">
+  <div class="panel">
+    <div class="topbar">
+      <span class="pill" id="levelLabel">第 1 關 / Level 1</span>
+      <span id="memoryCount" class="small"></span>
+    </div>
+    <div class="center">
       <h2>請記住以下點心</h2>
-      <div class="subtitle">Memorise the dim sum</div>
+      <p class="cn-en">Remember these dim sum dishes</p>
+      <p id="memoryInstruction" class="memory-instruction">
+        睇清楚以下點心，記住佢哋嘅種類。
+      </p>
     </div>
-    <div class="memory-grid" id="memoryGrid"></div>
-    <div style="text-align:center">
-      <button class="primary" onclick="startActivity()">我記住了 Continue</button>
+    <div id="memoryFoods" class="food-grid memory-grid"></div>
+    <div class="center" style="margin-top:22px">
+      <button class="primary" onclick="startBrewing()">記好啦！開始沖茶</button>
     </div>
   </div>
+</section>
 
-  <!-- Mini game -->
-  <div id="activityScreen" class="panel hidden">
-    <div class="brew-header">
-      <h2>泡茶時間</h2>
-      <div class="subtitle">Tea brewing time</div>
+<!-- BREWING -->
+<section class="screen" id="brew">
+  <div class="panel brew-panel">
+    <div class="topbar">
+      <span class="pill" id="brewLevel"></span>
+      <span class="small">茶正在沖泡 Tea brewing</span>
     </div>
-
-    <div class="brew-scene">
-      <div style="text-align:center">正在泡茶 Brewing tea...</div>
-      <div class="tea-progress">
-        <div id="teaBar" class="tea-bar"></div>
-      </div>
+    <div class="brew-emoji">🫖</div>
+    <h2>等茶沖好嘅時候…</h2>
+    <p>While the tea brews…</p>
+    <div class="progress-track"><div class="progress-bar" id="brewBar"></div></div>
+    <p id="brewStatus" class="small">享受一下茶香</p>
+    <div class="activity-box">
+      <div id="activityQuestion" class="question"></div>
+      <div id="activityOptions" class="activity-options"></div>
     </div>
-
-    <div class="task-card" id="taskCard"></div>
   </div>
+</section>
 
-  <!-- Recall -->
-  <div id="recallScreen" class="panel hidden">
-    <div class="brew-header">
-      <h2>揀返頭先食過嘅點心</h2>
-      <div class="subtitle">Select the dim sum you saw</div>
+<!-- RECALL -->
+<section class="screen" id="recall">
+  <div class="panel recall-panel">
+    <div class="topbar">
+      <span class="pill" id="recallLevel"></span>
+      <span id="recallCount" class="small"></span>
     </div>
-
+    <h2 class="center">你記得邊幾款點心？</h2>
+    <p class="center small">Which dishes do you remember? Tap or drag them into the steamer.</p>
     <div class="recall-layout">
-
-      <!-- Left: Steamer -->
-      <div class="steamer-column">
-        <h3>蒸籠</h3>
-        <div class="en">Steamer</div>
-        <div id="steamer" class="steamer"></div>
-        <div class="steamer-tip">拖入蒸籠，或先選點心再點蒸籠</div>
+      <div class="steamer-side">
+        <div class="steamer" id="steamer" ondragover="allowDrop(event)" ondrop="dropFood(event)"></div>
+        <div class="steamer-help">按一下點心加入，或者拖入蒸籠<br>Tap a dish or drag it into the steamer</div>
+        <div id="steamerStatus" class="small"></div>
       </div>
-
-      <!-- Right: Choices -->
-      <div class="choice-column">
-        <h3>點心選擇</h3>
-        <div class="en">Dim Sum Choices</div>
-        <div id="choiceGrid" class="choice-grid"></div>
+      <div>
+        <div id="recallFoods" class="food-grid recall-food-grid"></div>
       </div>
-
     </div>
-
-    <div class="recall-controls">
-      <button class="secondary" onclick="undoFood()">移除上一款 Undo</button>
+    <div class="recall-actions">
+      <button class="secondary" onclick="undoFood()">移除最後一款 Undo</button>
       <button class="primary" onclick="submitRecall()">完成 Done</button>
     </div>
   </div>
+</section>
 
-  <!-- Level end -->
-  <div id="levelEndScreen" class="panel hidden" style="text-align:center">
-    <h2 id="levelEndTitle"></h2>
-    <p class="subtitle" id="levelEndSub"></p>
-    <button class="primary" onclick="nextLevel()">下一關 Next</button>
+<!-- LEVEL TRANSITION -->
+<section class="screen" id="transition">
+  <div class="panel result-panel">
+    <div class="result-emoji">🍵</div>
+    <h1 id="transitionTitle">完成呢一關！</h1>
+    <p id="transitionText"></p>
+    <button class="primary" onclick="nextLevel()" id="nextButton">下一關 Next Level</button>
   </div>
+</section>
 
-  <!-- Final -->
-  <div id="finalScreen" class="panel hidden final-result">
-    <h1>完成飲茶之旅！</h1>
-    <div class="subtitle">Tea House Memory Journey Completed</div>
-    <div class="result-box">
-      <div>記住嘅點心</div>
-      <div class="result-number" id="finalScore"></div>
-      <div class="subtitle">Dim sum remembered</div>
-      <hr style="border:0;border-top:1px solid #ded3b9;margin:20px 0">
-      <div>完成時間</div>
-      <div class="result-number" id="finalTime"></div>
-    </div>
+<!-- END -->
+<section class="screen" id="finish">
+  <div class="panel result-panel">
+    <div class="result-emoji">🎉 🫖</div>
+    <h1>飲茶時間完成！</h1>
+    <p>You have finished your yum cha memory game.</p>
+    <div class="stat"><strong id="finalRemembered">0 / 24</strong>記住嘅點心 / Dishes recalled</div>
+    <div class="stat"><strong id="finalTime">0:00</strong>完成時間 / Completion time</div>
+    <div class="level-list" id="finalLevels"></div>
     <button class="primary" onclick="restartGame()">再玩一次 Play Again</button>
   </div>
-
-</div>
-</div>
+</section>
 
 <script>
-
-/* ================================
-   FOOD DATA
-================================ */
-
+/* ===========================
+   FOOD POOL (36 DIM SUM)
+=========================== */
 const foods = [
-  {id:"har_gow", cn:"蝦餃", en:"Har Gow"},
-  {id:"siu_mai", cn:"燒賣", en:"Siu Mai"},
-  {id:"bao", cn:"叉燒包", en:"BBQ Pork Bun"},
-  {id:"cheung_fun", cn:"腸粉", en:"Rice Rolls"},
-  {id:"lo_mai_gai", cn:"糯米雞", en:"Sticky Rice"},
-  {id:"egg_tart", cn:"蛋撻", en:"Egg Tart"},
-  {id:"turnip_cake", cn:"蘿蔔糕", en:"Turnip Cake"},
-  {id:"phoenix_claws", cn:"鳳爪", en:"Chicken Feet"},
-  {id:"steamed_ribs", cn:"蒸排骨", en:"Steamed Ribs"},
-  {id:"sponge_cake", cn:"馬拉糕", en:"Sponge Cake"},
-  {id:"spring_roll", cn:"春卷", en:"Spring Roll"},
-  {id:"sesame_ball", cn:"煎堆", en:"Sesame Ball"},
-  {id:"lotus_bun", cn:"蓮蓉包", en:"Lotus Paste Bun"},
-  {id:"beef_ball", cn:"牛肉球", en:"Beef Ball"},
-  {id:"rice_noodle", cn:"牛腩河", en:"Rice Noodles"},
-  {id:"custard_bun", cn:"奶黃包", en:"Custard Bun"}
+  {cn:"蝦餃",en:"Har Gow (Shrimp Dumplings)",icon:"🥟"},
+  {cn:"燒賣",en:"Siu Mai (Pork & Shrimp Dumplings)",icon:"🥟"},
+  {cn:"叉燒包",en:"Char Siu Bao (BBQ Pork Bun)",icon:"🍞"},
+  {cn:"糯米雞",en:"Lo Mai Gai (Lotus Leaf Sticky Rice)",icon:"🍚"},
+  {cn:"鳳爪",en:"Chicken Feet with Black Bean Sauce",icon:"🍗"},
+  {cn:"豉汁蒸排骨",en:"Steamed Pork Ribs with Black Bean Sauce",icon:"🍖"},
+  {cn:"山竹牛肉球",en:"Steamed Beef Balls",icon:"🍡"},
+  {cn:"鮮蝦腸粉",en:"Shrimp Rice Noodle Rolls",icon:"🍤"},
+  {cn:"牛肉腸粉",en:"Beef Rice Noodle Rolls",icon:"🥩"},
+  {cn:"叉燒腸粉",en:"BBQ Pork Rice Noodle Rolls",icon:"🍖"},
+  {cn:"鮮竹卷",en:"Steamed Bean Curd Skin Rolls",icon:"🌯"},
+  {cn:"潮州粉果",en:"Chiu Chow Dumplings",icon:"🥟"},
+  {cn:"小籠包",en:"Xiao Long Bao (Soup Dumplings)",icon:"🥟"},
+  {cn:"奶黃包",en:"Custard Bun",icon:"🍮"},
+  {cn:"春卷",en:"Spring Rolls",icon:"🥠"},
+  {cn:"芋角",en:"Deep-Fried Taro Puffs",icon:"🍠"},
+  {cn:"鹹水角",en:"Ham Sui Gok (Fried Glutinous Rice Dumplings)",icon:"🥟"},
+  {cn:"腐皮蝦卷",en:"Deep-Fried Shrimp Bean Curd Rolls",icon:"🍤"},
+  {cn:"蘿蔔糕",en:"Pan-Fried Turnip Cake",icon:"🟫"},
+  {cn:"煎餃",en:"Pan-Fried Dumplings",icon:"🥟"},
+  {cn:"煎堆",en:"Sesame Balls",icon:"⚪"},
+  {cn:"椒鹽魷魚鬚",en:"Salt and Pepper Squid Tentacles",icon:"🦑"},
+  {cn:"炸雲吞",en:"Deep-Fried Wontons",icon:"🥟"},
+  {cn:"蛋撻",en:"Egg Custard Tart",icon:"🥧"},
+  {cn:"叉燒酥",en:"Baked BBQ Pork Puffs",icon:"🥐"},
+  {cn:"菠蘿叉燒包",en:"Pineapple BBQ Pork Bun",icon:"🍞"},
+  {cn:"老婆餅",en:"Wife Cake",icon:"🥮"},
+  {cn:"馬拉糕",en:"Ma Lai Go (Steamed Sponge Cake)",icon:"🍰"},
+  {cn:"蓮蓉包",en:"Lotus Seed Paste Bun",icon:"🍞"},
+  {cn:"芒果布甸",en:"Mango Pudding",icon:"🥭"},
+  {cn:"椰汁糕",en:"Coconut Pudding",icon:"🥥"},
+  {cn:"馬蹄糕",en:"Water Chestnut Cake",icon:"🍮"},
+  {cn:"豆沙煎堆",en:"Red Bean Sesame Ball",icon:"⚪"},
+  {cn:"流沙包",en:"Salted Egg Custard Bun",icon:"🍮"},
+  {cn:"豆沙包",en:"Red Bean Bun",icon:"🍞"},
+  {cn:"咖喱角",en:"Curry Puffs",icon:"🥟"},
+  {cn:"珍珠雞",en:"Pearl Chicken (Sticky Rice)",icon:"🍚"}
 ];
 
-/* ================================
-   FOOD ILLUSTRATIONS
-   Simple inline SVG illustrations
-================================ */
+/* ===========================
+   GAME SETTINGS
+=========================== */
+const levelTargets = [3,3,4,4,5,5]; // 24 dishes
+const choiceCounts = [6,7,8,9,10,12];
+const brewSeconds = [8,10,12,14,16,18];
 
-function foodSVG(id) {
-  const common = `viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg"`;
+let level=0;
+let rememberedTotal=0;
+let selectedFoods=[];
+let recallChoices=[];
+let recallSelected=[];
+let completedLevels=[];
+let gameStart=0;
+let voiceEnabled=true;
+let brewInterval=null;
+let brewStart=0;
+let activityIndex=0;
+let activityDone=false;
 
-  const drawings = {
-    har_gow: `
-      <ellipse cx="60" cy="74" rx="44" ry="13" fill="#e6d6bb"/>
-      <path d="M23 59 Q32 26 60 23 Q88 27 97 59 Q80 78 60 78 Q40 77 23 59Z" fill="#f3dfc4" stroke="#cda77a" stroke-width="3"/>
-      <path d="M27 48 Q60 58 94 47 M35 37 Q60 48 85 36 M44 29 Q60 37 76 28" fill="none" stroke="#d2ad83" stroke-width="2"/>
-    `,
-    siu_mai: `
-      <ellipse cx="60" cy="77" rx="38" ry="12" fill="#e4d5bb"/>
-      <path d="M34 73 Q27 45 36 28 L48 35 L58 25 L69 35 L83 27 Q93 48 86 73Z" fill="#e6bd8b" stroke="#b98a59" stroke-width="3"/>
-      <ellipse cx="60" cy="34" rx="24" ry="11" fill="#f4d5a7" stroke="#b98a59" stroke-width="3"/>
-      <circle cx="60" cy="34" r="6" fill="#be6548"/>
-    `,
-    bao: `
-      <ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/>
-      <path d="M23 68 Q18 46 35 37 Q32 22 51 19 Q67 17 77 27 Q98 32 96 52 Q92 70 77 73Z" fill="#f2dfc4" stroke="#c5a276" stroke-width="3"/>
-      <path d="M49 27 Q61 37 69 26" stroke="#c5a276" fill="none" stroke-width="3"/>
-    `,
-    cheung_fun: `
-      <ellipse cx="60" cy="78" rx="44" ry="12" fill="#e6d8c2"/>
-      <rect x="24" y="33" width="72" height="36" rx="17" fill="#f4e4cb" stroke="#cfb187" stroke-width="3"/>
-      <path d="M32 43 Q57 51 87 40 M30 53 Q58 62 89 51" stroke="#d5b88f" stroke-width="3" fill="none"/>
-    `,
-    lo_mai_gai: `
-      <ellipse cx="60" cy="77" rx="42" ry="13" fill="#e4d5bc"/>
-      <path d="M25 62 Q28 37 60 31 Q91 38 95 62 Q80 75 60 75 Q39 75 25 62Z" fill="#c99d61" stroke="#a67d4a" stroke-width="3"/>
-      <ellipse cx="60" cy="44" rx="24" ry="11" fill="#d9b16f"/>
-      <circle cx="48" cy="42" r="5" fill="#795b3e"/>
-      <circle cx="70" cy="46" r="5" fill="#795b3e"/>
-    `,
-    egg_tart: `
-      <ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/>
-      <path d="M25 67 L34 39 Q60 25 86 39 L95 67Z" fill="#d5a768" stroke="#b78b55" stroke-width="3"/>
-      <ellipse cx="60" cy="44" rx="26" ry="15" fill="#f7d47b" stroke="#c99a53" stroke-width="3"/>
-    `,
-    turnip_cake: `
-      <ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/>
-      <rect x="24" y="32" width="72" height="38" rx="7" fill="#e7ddc6" stroke="#bda987" stroke-width="3"/>
-      <circle cx="38" cy="44" r="4" fill="#be8b58"/>
-      <circle cx="64" cy="53" r="4" fill="#be8b58"/>
-      <circle cx="80" cy="40" r="4" fill="#be8b58"/>
-    `,
-    phoenix_claws: `
-      <ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/>
-      <path d="M30 62 Q35 34 55 36 Q72 30 86 52 Q88 68 71 72Z" fill="#b66e48" stroke="#8f5436" stroke-width="3"/>
-      <path d="M45 50 Q32 56 35 67 Q42 70 47 63 M58 46 Q49 57 55 69 Q63 70 64 61 M70 49 Q64 60 73 68" fill="none" stroke="#d49a6d" stroke-width="5"/>
-    `,
-    steamed_ribs: `
-      <ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/>
-      <circle cx="42" cy="47" r="15" fill="#b97a53" stroke="#8e5a38" stroke-width="3"/>
-      <circle cx="68" cy="40" r="14" fill="#b97a53" stroke="#8e5a38" stroke-width="3"/>
-      <circle cx="70" cy="62" r="14" fill="#b97a53" stroke="#8e5a38" stroke-width="3"/>
-      <circle cx="42" cy="47" r="5" fill="#e3b187"/>
-    `,
-    sponge_cake: `
-      <ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/>
-      <path d="M30 69 Q28 42 35 31 Q60 22 85 31 Q92 46 90 69Z" fill="#d8aa70" stroke="#b78a54" stroke-width="3"/>
-      <path d="M35 38 Q60 44 85 37 M38 49 Q60 55 83 48" stroke="#edcf9e" stroke-width="3" fill="none"/>
-    `,
-    spring_roll: `
-      <ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/>
-      <rect x="30" y="35" width="62" height="34" rx="17" transform="rotate(-15 60 50)" fill="#d5a365" stroke="#b4814d" stroke-width="3"/>
-      <path d="M40 39 Q58 48 79 44 M37 52 Q58 60 81 55" stroke="#edcc98" stroke-width="3" fill="none"/>
-    `,
-    sesame_ball: `
-      <ellipse cx="60" cy="77" rx="42" ry="12" fill="#e5d6bb"/>
-      <circle cx="60" cy="50" r="30" fill="#d5a76b" stroke="#b88b54" stroke-width="3"/>
-      ${Array.from({length:18},(_,i)=>{
-        const a=i*Math.PI/9;
-        return `<ellipse cx="${60+24*Math.cos(a)}" cy="${50+24*Math.sin(a)}" rx="2.5" ry="4" fill="#f5e3c1" transform="rotate(${i*20} ${60+24*Math.cos(a)} ${50+24*Math.sin(a)})"/>`;
-      }).join("")}
-    `,
-    lotus_bun: `
-      <ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/>
-      <path d="M30 67 Q25 43 40 31 Q53 18 68 26 Q89 30 90 52 Q88 68 74 73Z" fill="#e6cda9" stroke="#b99568" stroke-width="3"/>
-      <path d="M48 29 Q60 43 73 27 M39 37 Q60 51 82 37" fill="none" stroke="#c3a078" stroke-width="3"/>
-    `,
-    beef_ball: `
-      <ellipse cx="60" cy="77" rx="42" ry="12" fill="#e5d6bb"/>
-      <circle cx="38" cy="49" r="18" fill="#b98b64" stroke="#8e6848" stroke-width="3"/>
-      <circle cx="64" cy="39" r="17" fill="#b98b64" stroke="#8e6848" stroke-width="3"/>
-      <circle cx="80" cy="56" r="16" fill="#b98b64" stroke="#8e6848" stroke-width="3"/>
-    `,
-    rice_noodle: `
-      <ellipse cx="60" cy="75" rx="44" ry="13" fill="#e5d6bb"/>
-      <path d="M24 45 Q60 25 96 45 L90 69 Q60 80 30 68Z" fill="#f0e2c9" stroke="#c6a77b" stroke-width="3"/>
-      <path d="M30 48 Q55 56 88 46 M34 57 Q58 65 84 55 M35 63 Q59 72 81 62" fill="none" stroke="#cbb28b" stroke-width="4"/>
-    `,
-    custard_bun: `
-      <ellipse cx="60" cy="76" rx="42" ry="12" fill="#e5d6bb"/>
-      <path d="M25 64 Q22 45 36 35 Q40 19 60 20 Q80 19 84 36 Q98 43 94 63 Q85 74 60 74Z" fill="#f2dfc4" stroke="#c5a276" stroke-width="3"/>
-      <path d="M48 29 Q60 39 73 29" stroke="#c5a276" stroke-width="3" fill="none"/>
-    `
-  };
-
-  return `<svg ${common}>${drawings[id] || drawings.bao}</svg>`;
+/* ===========================
+   NARRATOR
+=========================== */
+function speak(text){
+  if(!voiceEnabled || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const msg=new SpeechSynthesisUtterance(text);
+  msg.lang="zh-HK";
+  msg.rate=.88;
+  msg.pitch=1;
+  msg.volume=1;
+  window.speechSynthesis.speak(msg);
+}
+function toggleVoice(){
+  voiceEnabled=!voiceEnabled;
+  document.getElementById("voiceToggle").textContent=
+    voiceEnabled?"🔊 廣東話旁白：開啟":"🔇 廣東話旁白：關閉";
+  if(!voiceEnabled && "speechSynthesis" in window) speechSynthesis.cancel();
+  if(voiceEnabled) speak("廣東話旁白已開啟");
+}
+function stopVoice(){
+  if("speechSynthesis" in window) speechSynthesis.cancel();
 }
 
-/* ================================
-   LEVEL SETTINGS
-================================ */
-
-const levels = [
-  {targets:3, choices:5, brew:8},
-  {targets:3, choices:6, brew:10},
-  {targets:3, choices:7, brew:12},
-  {targets:4, choices:8, brew:14}
-];
-
-/* ================================
-   MINI-GAME TASKS
-   Natural dim sum / tea house
-   No right/wrong answer feedback
-================================ */
-
-const activities = [
-  [
-    {
-      type:"tea",
-      title:"今日想飲邊款茶？",
-      en:"Which tea would you like today?",
-      options:["普洱","香片","鐵觀音","水仙"]
-    },
-    {
-      type:"scene",
-      title:"飲茶時，你通常會用到邊樣物品？",
-      en:"Which items might you use during dim sum?",
-      options:["茶杯","筷子","茶壺","餐碟"]
-    }
-  ],
-
-  [
-    {
-      type:"scene",
-      title:"如果枱上有茶壺同茶杯，你會點安排？",
-      en:"How would you arrange the tea set?",
-      options:["茶壺放中間","茶杯放客人面前","茶壺放近茶杯","按自己習慣擺放"]
-    },
-    {
-      type:"tea",
-      title:"今日飲茶想試另一款茶嗎？",
-      en:"Would you like another type of tea?",
-      options:["普洱","香片","鐵觀音","水仙"]
-    },
-    {
-      type:"scene",
-      title:"飲茶時，你會想配搭邊樣？",
-      en:"What would you like to have with your tea?",
-      options:["點心","一碟小食","多一杯茶","同朋友傾偈"]
-    }
-  ],
-
-  [
-    {
-      type:"scene",
-      title:"如果同朋友一齊飲茶，你會點安排點心？",
-      en:"How would you share dim sum with a friend?",
-      options:["放枱中央一齊食","分開放喺兩邊","先放自己面前","睇下大家想食咩"]
-    },
-    {
-      type:"tea",
-      title:"飲茶時，你比較鍾意邊種茶？",
-      en:"Which tea do you prefer?",
-      options:["普洱","香片","鐵觀音","水仙"]
-    },
-    {
-      type:"scene",
-      title:"點心上枱時，你通常會做咩？",
-      en:"What might you do when dim sum arrives?",
-      options:["睇下係邊款點心","分俾大家","放喺枱上方便取用","等大家一齊開始食"]
-    }
-  ],
-
-  [
-    {
-      type:"scene",
-      title:"飲茶時，如果想再叫點心，你會點做？",
-      en:"How might you order more dim sum?",
-      options:["睇點心紙","問侍應","同同伴商量","留意點心車"]
-    },
-    {
-      type:"tea",
-      title:"最後一杯茶，你想揀邊款？",
-      en:"What tea would you choose?",
-      options:["普洱","香片","鐵觀音","水仙"]
-    },
-    {
-      type:"scene",
-      title:"如果大家都想食唔同嘅點心，你會點安排？",
-      en:"How would you arrange everyone's dim sum?",
-      options:["一齊分享","各自選擇","先叫幾款再決定","按大家喜好安排"]
-    }
-  ]
-];
-
-/* ================================
-   GAME STATE
-================================ */
-
-let levelIndex = 0;
-let targets = [];
-let recallOptions = [];
-let selectedFoods = [];
-let selectedChoice = null;
-
-let activityIndex = 0;
-let activityDone = false;
-let brewDone = false;
-let brewTimer = null;
-let activityTimer = null;
-
-let startTime = 0;
-let totalRemembered = 0;
-
-function shuffle(arr) {
-  return [...arr].sort(() => Math.random() - .5);
+/* ===========================
+   SCREEN HELPERS
+=========================== */
+function showScreen(id){
+  stopVoice();
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
 }
-
-function foodInfo(id) {
-  return foods.find(f => f.id === id);
-}
-
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-
-  speechSynthesis.cancel();
-
-  const msg = new SpeechSynthesisUtterance(text);
-  msg.lang = "zh-HK";
-  msg.rate = .9;
-  msg.pitch = 1;
-
-  speechSynthesis.speak(msg);
-}
-
-/* ================================
-   SCREEN MANAGEMENT
-================================ */
-
-function hideAllScreens() {
-  [
-    "welcomeScreen",
-    "memoryScreen",
-    "activityScreen",
-    "recallScreen",
-    "levelEndScreen",
-    "finalScreen"
-  ].forEach(id => {
-    document.getElementById(id).classList.add("hidden");
-  });
-}
-
-function showScreen(id) {
-  hideAllScreens();
-  document.getElementById(id).classList.remove("hidden");
-}
-
-function updateDots() {
-  const container = document.getElementById("progressDots");
-  container.innerHTML = "";
-
-  for(let i=0;i<4;i++) {
-    const dot = document.createElement("div");
-    dot.className = "dot" + (i === levelIndex ? " active" : "");
-    container.appendChild(dot);
+function shuffle(array){
+  const a=[...array];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
   }
+  return a;
+}
+function formatTime(seconds){
+  const m=Math.floor(seconds/60);
+  const s=seconds%60;
+  return `${m}:${String(s).padStart(2,"0")}`;
 }
 
-function updateLevelLabel() {
-  document.getElementById("levelLabel").textContent =
-    `第 ${levelIndex+1} 關 / Level ${levelIndex+1}`;
+/* ===========================
+   START / RESET
+=========================== */
+function startGame(){
+  level=0;
+  rememberedTotal=0;
+  completedLevels=[];
+  gameStart=Date.now();
+  beginLevel();
 }
-
-/* ================================
-   START GAME
-================================ */
-
-function startGame() {
-  levelIndex = 0;
-  totalRemembered = 0;
-  startTime = Date.now();
-
-  document.getElementById("welcomeScreen").classList.add("hidden");
-  document.getElementById("gameScreen").classList.remove("hidden");
-
-  startLevel();
-}
-
-function restartGame() {
-  speechSynthesis?.cancel();
-  clearInterval(brewTimer);
-  clearTimeout(activityTimer);
-
-  document.getElementById("gameScreen").classList.add("hidden");
-  document.getElementById("welcomeScreen").classList.remove("hidden");
-
+function restartGame(){
+  stopBrew();
+  stopVoice();
   startGame();
 }
 
-/* ================================
-   LEVEL
-================================ */
+/* ===========================
+   LEVEL SETUP
+=========================== */
+function beginLevel(){
+  selectedFoods=shuffle(foods).slice(0,levelTargets[level]);
+  recallSelected=[];
+  activityIndex=0;
+  activityDone=false;
+  showScreen("memory");
+  document.getElementById("levelLabel").textContent=
+    `第 ${level+1} 關 / Level ${level+1} of 6`;
+  document.getElementById("memoryCount").textContent=
+    `記住 ${levelTargets[level]} 款點心`;
+  document.getElementById("memoryInstruction").textContent=
+    `請記住呢 ${levelTargets[level]} 款點心。睇清楚佢哋嘅樣同名。`;
+  renderMemory();
+  speak(`第${level+1}關。請記住以下${levelTargets[level]}款點心。慢慢睇清楚。`);
+}
+function renderMemory(){
+  const grid=document.getElementById("memoryFoods");
+  grid.innerHTML="";
+  selectedFoods.forEach(food=>{
+    grid.appendChild(makeFoodCard(food,false));
+  });
+}
 
-function startLevel() {
-  clearInterval(brewTimer);
-  clearTimeout(activityTimer);
+/* ===========================
+   FOOD CARD BUILDER
+=========================== */
+function makeFoodCard(food,recall=false){
+  const card=document.createElement("div");
+  card.className="food-card";
+  card.dataset.food=food.cn;
+  card.innerHTML=`
+    <div class="icon">${food.icon}</div>
+    <div class="cn">${food.cn}</div>
+    <div class="en">${food.en}</div>`;
+  if(recall){
+    card.draggable=true;
+    card.addEventListener("dragstart",e=>{
+      e.dataTransfer.setData("food",food.cn);
+    });
+    card.addEventListener("click",()=>addFood(food.cn));
+  }
+  return card;
+}
 
-  activityDone = false;
-  brewDone = false;
-  activityIndex = 0;
+/* ===========================
+   BREWING + MINI ACTIVITIES
+=========================== */
+const activities=[
+  {
+    q:"飲茶時，你想飲咩茶？",
+    options:["普洱茶","香片","鐵觀音","水仙"],
+    voice:"飲茶時，你想飲咩茶？"
+  },
+  {
+    q:"如果想叫多一籠點心，你會點做？",
+    options:["叫侍應加單","等其他人食完","去櫃檯問","先睇餐牌"],
+    voice:"如果想叫多一籠點心，你會點做？"
+  },
+  {
+    q:"飲完茶，你想做咩？",
+    options:["傾下計","行下街","返屋企休息","去附近買嘢"],
+    voice:"飲完茶，你想做咩？"
+  },
+  {
+    q:"茶壺冇水，你會點做？",
+    options:["叫人添水","自己斟其他茶","等一陣","問同枱朋友"],
+    voice:"茶壺冇水，你會點做？"
+  },
+  {
+    q:"如果想食甜點，你會選擇？",
+    options:["蛋撻","馬拉糕","芒果布甸","椰汁糕"],
+    voice:"如果想食甜點，你會選擇？"
+  },
+  {
+    q:"你想同邊個一齊飲茶？",
+    options:["家人","朋友","同事","自己"],
+    voice:"你想同邊個一齊飲茶？"
+  },
+  {
+    q:"飲茶時你通常會做咩？",
+    options:["睇餐牌","飲茶","傾計","食點心"],
+    voice:"飲茶時你通常會做咩？"
+  },
+  {
+    q:"如果想打包剩低嘅點心，你會？",
+    options:["叫侍應打包","搵外賣盒","問可唔可以打包","先整理枱面"],
+    voice:"如果想打包剩低嘅點心，你會？"
+  },
+  {
+    q:"如果你想去洗手間，你會點做？",
+    options:["問侍應位置","睇指示牌","同朋友講聲","行去附近睇下"],
+    voice:"如果你想去洗手間，你會點做？"
+  },
+  {
+    q:"食完點心，你想再叫咩？",
+    options:["多一杯茶","多一籠蝦餃","甜點","唔再加"],
+    voice:"食完點心，你想再叫咩？"
+  },
+  {
+    q:"你會點樣同朋友分享點心？",
+    options:["分開放喺碟上","用公筷夾","問大家想食咩","逐樣傳過去"],
+    voice:"你會點樣同朋友分享點心？"
+  },
+  {
+    q:"如果餐枱上有幾個茶壺，你會點認？",
+    options:["睇茶壺顏色","問係邊款茶","睇壺上標記","聞下茶香"],
+    voice:"如果餐枱上有幾個茶壺，你會點認？"
+  }
+];
 
-  updateLevelLabel();
-  updateDots();
+function startBrewing(){
+  showScreen("brew");
+  document.getElementById("brewLevel").textContent=`第 ${level+1} 關`;
+  activityDone=false;
+  renderActivity();
+  brewStart=Date.now();
+  const duration=brewSeconds[level]*1000;
+  const bar=document.getElementById("brewBar");
+  bar.style.width="0%";
+  document.getElementById("brewStatus").textContent="茶正在沖泡…";
+  stopBrew();
+  brewInterval=setInterval(()=>{
+    const elapsed=Date.now()-brewStart;
+    const pct=Math.min(100,elapsed/duration*100);
+    bar.style.width=pct+"%";
+    if(pct>=100){
+      stopBrew();
+      startRecall();
+    }
+  },100);
+}
+function stopBrew(){
+  if(brewInterval){clearInterval(brewInterval);brewInterval=null}
+}
+function renderActivity(){
+  const task=activities[(level*2+activityIndex)%activities.length];
+  document.getElementById("activityQuestion").textContent=task.q;
+  const opts=document.getElementById("activityOptions");
+  opts.innerHTML="";
+  shuffle(task.options).forEach(option=>{
+    const b=document.createElement("button");
+    b.className="activity-option";
+    b.textContent=option;
+    b.onclick=()=>{
+      if(activityDone)return;
+      activityDone=true;
+      opts.querySelectorAll("button").forEach(x=>x.disabled=true);
+      activityIndex++;
+      // no correct/incorrect feedback
+    };
+    opts.appendChild(b);
+  });
+  speak(task.voice);
+}
 
-  const config = levels[levelIndex];
-  targets = shuffle(foods).slice(0, config.targets);
-
-  showScreen("memoryScreen");
-
-  const grid = document.getElementById("memoryGrid");
-  grid.innerHTML = "";
-
-  targets.forEach(food => {
-    const card = document.createElement("div");
-    card.className = "food-card";
-
-    card.innerHTML = `
-      ${foodSVG(food.id)}
-      <div class="food-name">${food.cn}</div>
-      <div class="food-en">${food.en}</div>
-    `;
-
+/* ===========================
+   RECALL SCREEN
+=========================== */
+function startRecall(){
+  showScreen("recall");
+  recallChoices=shuffle(foods.filter(f=>!selectedFoods.some(s=>s.cn===f.cn)))
+    .slice(0,choiceCounts[level]-selectedFoods.length);
+  recallChoices=shuffle([...selectedFoods,...recallChoices]);
+  recallSelected=[];
+  document.getElementById("recallLevel").textContent=`第 ${level+1} 關 / Level ${level+1}`;
+  document.getElementById("recallCount").textContent=`選擇你記得嘅點心`;
+  renderRecall();
+  speak("茶沖好啦。你記得頭先有邊幾款點心？請選擇你記得嘅點心，放入蒸籠。");
+}
+function renderRecall(){
+  const grid=document.getElementById("recallFoods");
+  grid.innerHTML="";
+  recallChoices.forEach(food=>{
+    const card=makeFoodCard(food,true);
+    if(recallSelected.includes(food.cn))card.classList.add("used");
     grid.appendChild(card);
   });
+  renderSteamer();
 }
-
-/* ================================
-   MINI-GAME START
-================================ */
-
-function startActivity() {
-  activityIndex = 0;
-  activityDone = false;
-  brewDone = false;
-
-  showScreen("activityScreen");
-
-  renderActivity();
-  startProgress();
-}
-
-/* ================================
-   MINI-GAME DISPLAY
-================================ */
-
-function renderActivity() {
-  const list = activities[levelIndex];
-  const task = list[activityIndex];
-
-  const card = document.getElementById("taskCard");
-
-  if(!task) {
-    activityDone = true;
-    checkActivityEnd();
-    return;
-  }
-
-  card.innerHTML = `
-    <div class="task-title">
-      <strong>${task.title}</strong>
-      <span class="en">${task.en}</span>
-    </div>
-    <div class="task-options" id="taskOptions"></div>
-    <div class="task-hint">選擇你喜歡嘅答案 Choose any option</div>
-  `;
-
-  const optionsDiv = document.getElementById("taskOptions");
-
-  task.options.forEach(option => {
-    const btn = document.createElement("button");
-    btn.className = "task-option";
-    btn.innerHTML = option;
-
-    btn.onclick = () => answerActivity(btn);
-
-    optionsDiv.appendChild(btn);
-  });
-}
-
-/* ================================
-   MINI-GAME ANSWER
-
-   No correct/wrong feedback.
-   No correct-answer reveal.
-================================ */
-
-function answerActivity(btn) {
-  const buttons = document.querySelectorAll(".task-option");
-
-  buttons.forEach(b => b.disabled = true);
-  btn.classList.add("chosen");
-
-  activityIndex++;
-
-  activityTimer = setTimeout(() => {
-    if(activityIndex >= activities[levelIndex].length) {
-      activityDone = true;
-      checkActivityEnd();
-    } else {
-      renderActivity();
-    }
-  }, 250);
-}
-
-/* ================================
-   TEA PROGRESS
-   Tasks run concurrently with timer.
-================================ */
-
-function startProgress() {
-  clearInterval(brewTimer);
-
-  const duration = levels[levelIndex].brew * 1000;
-  const start = Date.now();
-
-  brewTimer = setInterval(() => {
-    const elapsed = Date.now() - start;
-    const percentage = Math.min(100, elapsed / duration * 100);
-
-    document.getElementById("teaBar").style.width = percentage + "%";
-
-    if(percentage >= 100) {
-      clearInterval(brewTimer);
-      brewDone = true;
-      checkActivityEnd();
-    }
-  }, 80);
-}
-
-function checkActivityEnd() {
-  if(activityDone && brewDone) {
-    showRecall();
-  }
-}
-
-/* ================================
-   RECALL
-================================ */
-
-function showRecall() {
-  clearInterval(brewTimer);
-  clearTimeout(activityTimer);
-
-  selectedFoods = [];
-  selectedChoice = null;
-
-  const distractors = shuffle(
-    foods.filter(f => !targets.some(t => t.id === f.id))
-  ).slice(0, levels[levelIndex].choices - targets.length);
-
-  recallOptions = shuffle([...targets, ...distractors]);
-
-  showScreen("recallScreen");
-  renderRecall();
-}
-
-function renderRecall() {
-  const steamer = document.getElementById("steamer");
-  steamer.innerHTML = "";
-
-  for(let i=0;i<levels[levelIndex].targets;i++) {
-    const slot = document.createElement("div");
-    slot.className = "steamer-slot";
-    slot.dataset.index = i;
-
-    const foodId = selectedFoods[i];
-
-    if(foodId) {
+function renderSteamer(){
+  const steamer=document.getElementById("steamer");
+  steamer.innerHTML="";
+  for(let i=0;i<levelTargets[level];i++){
+    const slot=document.createElement("div");
+    slot.className="slot";
+    if(recallSelected[i]){
+      const f=foods.find(x=>x.cn===recallSelected[i]);
       slot.classList.add("filled");
-      slot.innerHTML = foodSVG(foodId);
+      slot.innerHTML=`<span class="icon">${f.icon}</span>
+        <button class="remove" title="Remove" onclick="removeFood(${i})">×</button>`;
     }
-
     steamer.appendChild(slot);
   }
-
-  steamer.ondragover = e => e.preventDefault();
-
-  steamer.ondrop = e => {
-    e.preventDefault();
-    const id = e.dataTransfer.getData("food");
-    if(id) addFood(id);
-  };
-
-  steamer.onclick = () => {
-    if(selectedChoice) {
-      addFood(selectedChoice);
-      selectedChoice = null;
-    }
-  };
-
-  renderChoices();
+  document.getElementById("steamerStatus").textContent=
+    `${recallSelected.length} / ${levelTargets[level]}`;
 }
-
-function renderChoices() {
-  const grid = document.getElementById("choiceGrid");
-  grid.innerHTML = "";
-
-  recallOptions.forEach(food => {
-    const isUsed = selectedFoods.includes(food.id);
-
-    const card = document.createElement("div");
-    card.className = "choice" + (isUsed ? " used" : "");
-    card.draggable = !isUsed;
-
-    card.innerHTML = `
-      ${foodSVG(food.id)}
-      <div class="food-name">${food.cn}</div>
-      <div class="food-en">${food.en}</div>
-    `;
-
-    card.onclick = () => {
-      if(isUsed) return;
-
-      selectedChoice = food.id;
-
-      document.querySelectorAll(".choice").forEach(c => c.classList.remove("selected"));
-      card.classList.add("selected");
-    };
-
-    card.ondragstart = e => {
-      if(isUsed) {
-        e.preventDefault();
-        return;
-      }
-      e.dataTransfer.setData("food", food.id);
-    };
-
-    grid.appendChild(card);
-  });
-}
-
-/* Add food to first available steamer slot */
-
-function addFood(id) {
-  if(selectedFoods.includes(id)) return;
-
-  const max = levels[levelIndex].targets;
-  if(selectedFoods.length >= max) return;
-
-  selectedFoods.push(id);
-  selectedChoice = null;
-
+function addFood(name){
+  if(recallSelected.length>=levelTargets[level])return;
+  if(recallSelected.includes(name))return;
+  recallSelected.push(name);
   renderRecall();
 }
-
-/* Undo */
-
-function undoFood() {
-  if(selectedFoods.length === 0) return;
-
-  selectedFoods.pop();
-  selectedChoice = null;
-
+function removeFood(index){
+  recallSelected.splice(index,1);
   renderRecall();
 }
+function undoFood(){
+  recallSelected.pop();
+  renderRecall();
+}
+function allowDrop(e){e.preventDefault()}
+function dropFood(e){
+  e.preventDefault();
+  const name=e.dataTransfer.getData("food");
+  if(name)addFood(name);
+}
 
-/* ================================
-   RESULTS
-================================ */
-
-function submitRecall() {
-  totalRemembered += selectedFoods.filter(id =>
-    targets.some(t => t.id === id)
-  ).length;
-
-  const recalled = selectedFoods.filter(id =>
-    targets.some(t => t.id === id)
-  ).length;
-
-  if(levelIndex < 3) {
-    showScreen("levelEndScreen");
-
-    document.getElementById("levelEndTitle").textContent =
-      `第 ${levelIndex+1} 關完成`;
-
-    document.getElementById("levelEndSub").textContent =
-      `已完成一輪飲茶記憶活動`;
-  } else {
+/* ===========================
+   LEVEL COMPLETION
+=========================== */
+function submitRecall(){
+  const recalled=recallSelected.length;
+  rememberedTotal+=recalled;
+  completedLevels.push(recalled);
+  stopBrew();
+  showScreen("transition");
+  if(level<levelTargets.length-1){
+    document.getElementById("transitionTitle").textContent=`第 ${level+1} 關完成！`;
+    document.getElementById("transitionText").textContent=
+      `完成咗呢一關。準備好進入下一關，記住更多點心啦！`;
+    document.getElementById("nextButton").textContent="下一關 Next Level";
+    speak(`第${level+1}關完成。準備好進入下一關。`);
+  }else{
+    document.getElementById("transitionTitle").textContent="全部關卡完成！";
+    document.getElementById("transitionText").textContent="你完成晒六關飲茶記憶遊戲。";
+    document.getElementById("nextButton").textContent="查看結果 View Results";
+    speak("恭喜你，完成晒全部六關！");
+  }
+}
+function nextLevel(){
+  if(level<levelTargets.length-1){
+    level++;
+    beginLevel();
+  }else{
     finishGame();
   }
 }
-
-function nextLevel() {
-  levelIndex++;
-  startLevel();
+function finishGame(){
+  showScreen("finish");
+  const elapsed=Math.floor((Date.now()-gameStart)/1000);
+  document.getElementById("finalRemembered").textContent=`${rememberedTotal} / 24`;
+  document.getElementById("finalTime").textContent=formatTime(elapsed);
+  const list=document.getElementById("finalLevels");
+  list.innerHTML="";
+  completedLevels.forEach((n,i)=>{
+    const d=document.createElement("div");
+    d.className="level-dot done";
+    d.textContent=`第 ${i+1} 關`;
+    list.appendChild(d);
+  });
+  speak(`遊戲完成。你選擇咗${rememberedTotal}款點心。遊戲時間${formatTime(elapsed)}。多謝你嚟飲茶。`);
 }
-
-function finishGame() {
-  showScreen("finalScreen");
-
-  const totalTime = Math.floor((Date.now() - startTime) / 1000);
-  const mins = Math.floor(totalTime / 60);
-  const secs = totalTime % 60;
-
-  document.getElementById("finalScore").textContent =
-    `${totalRemembered} / 12`;
-
-  document.getElementById("finalTime").textContent =
-    `${mins} 分 ${secs} 秒`;
-}
-
 </script>
 </body>
 </html>
