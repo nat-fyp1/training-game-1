@@ -561,13 +561,6 @@ h1, h2, h3 { margin-top: 0; }
     </div>
   </div>
 
-  <!-- Level end -->
-  <div id="levelEndScreen" class="panel hidden" style="text-align:center">
-    <h2 id="levelEndTitle"></h2>
-    <p class="subtitle" id="levelEndSub"></p>
-    <button class="primary" onclick="nextLevel()">下一關 Next</button>
-  </div>
-
   <!-- Final -->
   <div id="finalScreen" class="panel hidden final-result">
     <h1>完成飲茶之旅！</h1>
@@ -863,7 +856,6 @@ function hideAllScreens() {
     "memoryScreen",
     "activityScreen",
     "recallScreen",
-    "levelEndScreen",
     "finalScreen"
   ].forEach(id => {
     document.getElementById(id).classList.add("hidden");
@@ -896,6 +888,7 @@ function updateLevelLabel() {
 ================================ */
 
 function startGame() {
+  speechSynthesis?.cancel();
   levelIndex = 0;
   totalRemembered = 0;
   startTime = Date.now();
@@ -952,7 +945,10 @@ function startLevel() {
 
     grid.appendChild(card);
   });
+
+  speak(`第 ${levelIndex + 1} 關。請記住以下點心：${targets.map(food => food.cn).join("、")}。記好後按我記住了。`);
 }
+
 
 /* ================================
    MINI-GAME START
@@ -1005,6 +1001,8 @@ function renderActivity() {
 
     optionsDiv.appendChild(btn);
   });
+
+  speak(`${task.title}。選項有：${task.options.join("、")}。請揀一個答案。`);
 }
 
 /* ================================
@@ -1198,21 +1196,11 @@ function submitRecall() {
   ).length;
 
   if(levelIndex < 3) {
-    showScreen("levelEndScreen");
-
-    document.getElementById("levelEndTitle").textContent =
-      `第 ${levelIndex+1} 關完成`;
-
-    document.getElementById("levelEndSub").textContent =
-      `已完成一輪飲茶記憶活動`;
+    levelIndex++;
+    startLevel();
   } else {
     finishGame();
   }
-}
-
-function nextLevel() {
-  levelIndex++;
-  startLevel();
 }
 
 function finishGame() {
@@ -1227,6 +1215,7 @@ function finishGame() {
 
   document.getElementById("finalTime").textContent =
     `${mins} 分 ${secs} 秒`;
+  speak(`完成飲茶之旅！你記住了 ${totalRemembered} 款點心。總時間 ${mins} 分 ${secs} 秒。`);
 }
 
 </script>
