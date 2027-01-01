@@ -39,17 +39,17 @@ h1,h2,h3 {margin-top:0}
 .task-title .en {display:block;color:#928875;font-size:15px;}
 .drag-instruction {text-align:center;color:#897e6b;margin:12px 0 20px;}
 .drag-items {display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:20px 0;}
-.drag-item {width:105px;min-height:110px;background:#f8f4e9;border:2px solid #ded3b9;border-radius:16px;padding:8px;text-align:center;cursor:grab;touch-action:none;user-select:none;}
+.drag-item {width:105px;min-height:110px;background:#f8f4e9;border:2px solid #ded3b9;border-radius:16px;padding:8px;text-align:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:element;}
 .drag-item svg {width:100%;height:75px;pointer-events:none;}
 .drag-item.dragging {opacity:.5;border-color:#809474;}
 .drag-item.selected {border-color:#809474;background:#e5eadf;box-shadow:0 0 0 2px #80947440;}
 .drag-item.placed {opacity:.35;pointer-events:none;}
 .drag-item small,.drop-slot small {display:block;font-size:12px;color:#897e6b;}
 .drop-area {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;padding:18px;background:#f3ecdc;border:2px dashed #cbbda4;border-radius:18px;min-height:130px;}
-.drop-slot {width:105px;min-height:105px;background:#fffdf7;border:2px dashed #cbbda4;border-radius:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6px;text-align:center;}
+.drop-slot {width:105px;min-height:105px;background:#fffdf7;border:2px dashed #cbbda4;border-radius:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6px;text-align:center;cursor:pointer;}
 .drop-slot svg {width:85px;height:75px}
 .drop-slot.over {background:#e5eadf;border-color:#809474;}
-.drop-slot.filled {border-style:solid;background:#e5eadf;}
+.drop-slot.filled {border-style:solid;background:#e5eadf;cursor:default;}
 .game-complete {text-align:center;padding:25px;}
 .game-complete svg {width:110px;height:100px}
 .recall-layout {display:grid;grid-template-columns:minmax(280px,.9fr) minmax(350px,1.1fr);gap:20px;align-items:start;}
@@ -286,117 +286,157 @@ function gameHeader(title,instruction){return `<div class="task-title"><strong>$
 
 let activeDrag=null, selectedDrag=null;
 
-function setupDrag(){
-document.querySelectorAll(".drag-item").forEach(item=>{
-item.addEventListener("pointerdown",()=>{
-if(item.classList.contains("placed"))return;
-activeDrag=item;item.classList.add("dragging");
-});
-item.addEventListener("pointerup",e=>{
-if(!activeDrag)return;
-const target=document.elementFromPoint(e.clientX,e.clientY);
-const slot=target?.closest(".drop-slot");
-if(slot && !slot.classList.contains("filled")){placeItem(activeDrag,slot);}
-activeDrag.classList.remove("dragging");activeDrag=null;
-});
-item.addEventListener("click",()=>{
-if(item.classList.contains("placed"))return;
-selectedDrag=item;
-document.querySelectorAll(".drag-item").forEach(i=>i.classList.remove("selected"));
-item.classList.add("selected");
-});
-});
-document.querySelectorAll(".drop-slot").forEach(slot=>{
-slot.addEventListener("click",()=>{
-if(!selectedDrag || slot.classList.contains("filled"))return;
-placeItem(selectedDrag,slot);
-selectedDrag=null;
-document.querySelectorAll(".drag-item").forEach(i=>i.classList.remove("selected"));
-});
-});
+/* DRAG + TAP ENGINE: mouse drag (HTML5), touch drag (pointer), tap-select-then-tap-slot */
+function bindDragAndDrop(){
+  const items=document.querySelectorAll(".drag-item");
+  const slots=document.querySelectorAll(".drop-slot");
+
+  items.forEach(item=>{
+    if(item.classList.contains("placed"))return;
+
+    item.addEventListener("click",()=>{
+      if(item.classList.contains("placed"))return;
+      selectedDrag=item;
+      items.forEach(i=>i.classList.remove("selected"));
+      item.classList.add("selected");
+      slots.forEach(s=>s.classList.add("over"));
+    });
+
+    item.setAttribute("draggable","true");
+    item.addEventListener("dragstart",e=>{
+      if(item.classList.contains("placed")){e.preventDefault();return;}
+      activeDrag=item;
+      e.dataTransfer.setData("text/plain","drag");
+      e.dataTransfer.effectAllowed="move";
+      item.classList.add("dragging");
+    });
+    item.addEventListener("dragend",()=>{
+      item.classList.remove("dragging");
+      activeDrag=null;
+      slots.forEach(s=>s.classList.remove("over"));
+    });
+
+    item.addEventListener("pointerdown",e=>{
+      if(item.classList.contains("placed"))return;
+      if(e.pointerType==="mouse")return;
+      activeDrag=item;
+      item.classList.add("dragging");
+    });
+    item.addEventListener("pointerup",e=>{
+      if(!activeDrag)return;
+      if(e.pointerType==="mouse")return;
+      const target=document.elementFromPoint(e.clientX,e.clientY);
+      const slot=target?.closest(".drop-slot");
+      if(slot && !slot.classList.contains("filled"))placeItem(activeDrag,slot);
+      activeDrag.classList.remove("dragging");
+      activeDrag=null;
+    });
+  });
+
+  slots.forEach(slot=>{
+    slot.addEventListener("dragover",e=>{
+      e.preventDefault();
+      e.dataTransfer.dropEffect="move";
+      if(!slot.classList.contains("filled"))slot.classList.add("over");
+    });
+    slot.addEventListener("dragleave",()=>slot.classList.remove("over"));
+    slot.addEventListener("drop",e=>{
+      e.preventDefault();
+      slot.classList.remove("over");
+      if(slot.classList.contains("filled"))return;
+      if(activeDrag)placeItem(activeDrag,slot);
+    });
+
+    slot.addEventListener("click",()=>{
+      if(slot.classList.contains("filled"))return;
+      if(selectedDrag)placeItem(selectedDrag,slot);
+    });
+  });
 }
 
 function placeItem(item,slot){
-if(!item || !slot || slot.classList.contains("filled"))return;
-slot.innerHTML=item.dataset.label || "";
-slot.classList.add("filled");
-item.classList.add("placed");
-item.classList.remove("dragging","selected");
-selectedDrag=null;
-checkMiniGameProgress();
+  if(!item || !slot || slot.classList.contains("filled"))return;
+  slot.innerHTML=item.dataset.label || "";
+  slot.classList.add("filled");
+  item.classList.add("placed");
+  item.classList.remove("dragging","selected");
+  selectedDrag=null;
+  document.querySelectorAll(".drag-item").forEach(i=>i.classList.remove("selected"));
+  document.querySelectorAll(".drop-slot").forEach(s=>s.classList.remove("over"));
+  checkMiniGameProgress();
 }
 
 function renderServeTea(card){
-miniGameData={placed:0,total:3};
-const objects=shuffle([
-{id:"teapot",label:"茶壺",en:"Teapot"},
-{id:"cup",label:"茶杯",en:"Teacup"},
-{id:"plate",label:"茶碟",en:"Saucer"}
-]);
-card.innerHTML=`
-${gameHeader("準備好茶具","Drag the tea utensils to the table.")}
-<div class="drag-instruction">請將茶具放到枱面適當位置</div>
-<div class="drag-items">
-${objects.map(o=>`<div class="drag-item" data-label="${o.label}">${utensilSVG(o.id)}<div>${o.label}</div></div>`).join("")}
-</div>
-<div class="drop-area">
-${objects.map((o,i)=>`<div class="drop-slot" data-index="${i}"><small>放置位置</small></div>`).join("")}
-</div>`;
-setupDrag();
+  miniGameData={placed:0,total:3};
+  const objects=shuffle([
+    {id:"teapot",label:"茶壺"},
+    {id:"cup",label:"茶杯"},
+    {id:"plate",label:"茶碟"}
+  ]);
+  card.innerHTML=`
+  ${gameHeader("準備好茶具","Drag the tea utensils to the table.")}
+  <div class="drag-instruction">請將茶具放到枱面適當位置（拖放或點選）</div>
+  <div class="drag-items">
+  ${objects.map(o=>`<div class="drag-item" data-label="${o.label}">${utensilSVG(o.id)}<div>${o.label}</div></div>`).join("")}
+  </div>
+  <div class="drop-area">
+  ${objects.map((o,i)=>`<div class="drop-slot" data-index="${i}"><small>放置位置</small></div>`).join("")}
+  </div>`;
+  bindDragAndDrop();
 }
 
 function renderArrangeTea(card){
-miniGameData={placed:0,total:4};
-const objects=shuffle([
-{id:"teapot",label:"茶壺"},
-{id:"cup",label:"茶杯"},
-{id:"chopsticks",label:"筷子"},
-{id:"plate",label:"餐碟"}
-]);
-card.innerHTML=`
-${gameHeader("安排飲茶枱面","Arrange the tea set for your guests.")}
-<div class="drag-instruction">將物品拖到枱面，準備開始飲茶</div>
-<div class="drag-items">
-${objects.map(o=>`<div class="drag-item" data-label="${o.label}">${utensilSVG(o.id)}<div>${o.label}</div></div>`).join("")}
-</div>
-<div class="drop-area">
-${objects.map(()=>`<div class="drop-slot"><small>放置茶具</small></div>`).join("")}
-</div>`;
-setupDrag();
+  miniGameData={placed:0,total:4};
+  const objects=shuffle([
+    {id:"teapot",label:"茶壺"},
+    {id:"cup",label:"茶杯"},
+    {id:"chopsticks",label:"筷子"},
+    {id:"plate",label:"餐碟"}
+  ]);
+  card.innerHTML=`
+  ${gameHeader("安排飲茶枱面","Arrange the tea set for your guests.")}
+  <div class="drag-instruction">將物品拖到枱面（拖放或點選）</div>
+  <div class="drag-items">
+  ${objects.map(o=>`<div class="drag-item" data-label="${o.label}">${utensilSVG(o.id)}<div>${o.label}</div></div>`).join("")}
+  </div>
+  <div class="drop-area">
+  ${objects.map(()=>`<div class="drop-slot"><small>放置茶具</small></div>`).join("")}
+  </div>`;
+  bindDragAndDrop();
 }
 
 function renderMatchDimSum(card){
-miniGameData={placed:0,total:3};
-const selected=shuffle(foods).slice(0,3);
-card.innerHTML=`
-${gameHeader("準備點心上枱","Drag the dim sum onto the serving plates.")}
-<div class="drag-instruction">將點心放到餐碟上</div>
-<div class="drag-items">
-${selected.map(f=>`<div class="drag-item" data-label="${f.cn}">${foodSVG(f.id)}<div>${f.cn}</div></div>`).join("")}
-</div>
-<div class="drop-area">
-${selected.map(()=>`<div class="drop-slot">${utensilSVG("plate")}<small>餐碟</small></div>`).join("")}
-</div>`;
-setupDrag();
+  miniGameData={placed:0,total:3};
+  const selected=shuffle(foods).slice(0,3);
+  card.innerHTML=`
+  ${gameHeader("準備點心上枱","Drag the dim sum onto the serving plates.")}
+  <div class="drag-instruction">將點心放到餐碟上（拖放或點選）</div>
+  <div class="drag-items">
+  ${selected.map(f=>`<div class="drag-item" data-label="${f.cn}">${foodSVG(f.id)}<div>${f.cn}</div></div>`).join("")}
+  </div>
+  <div class="drop-area">
+  ${selected.map(()=>`<div class="drop-slot">${utensilSVG("plate")}<small>餐碟</small></div>`).join("")}
+  </div>`;
+  bindDragAndDrop();
 }
 
 function renderMakeTea(card){
-miniGameData={placed:0,total:3};
-const objects=shuffle([
-{id:"tea",label:"茶葉"},
-{id:"water",label:"熱水"},
-{id:"cup",label:"茶杯"}
-]);
-card.innerHTML=`
-${gameHeader("沖一壺好茶","Prepare everything for a cup of Chinese tea.")}
-<div class="drag-instruction">將材料拖到茶壺旁邊，準備沖茶</div>
-<div class="drag-items">
-${objects.map(o=>`<div class="drag-item" data-label="${o.label}">${utensilSVG(o.id)}<div>${o.label}</div></div>`).join("")}
-</div>
-<div class="drop-area">
-${objects.map(()=>`<div class="drop-slot"><small>放置物品</small></div>`).join("")}
-</div>`;
-setupDrag();
+  miniGameData={placed:0,total:3};
+  const objects=shuffle([
+    {id:"tea",label:"茶葉"},
+    {id:"water",label:"熱水"},
+    {id:"cup",label:"茶杯"}
+  ]);
+  card.innerHTML=`
+  ${gameHeader("沖一壺好茶","Prepare everything for a cup of Chinese tea.")}
+  <div class="drag-instruction">將材料拖到茶壺旁邊（拖放或點選）</div>
+  <div class="drag-items">
+  ${objects.map(o=>`<div class="drag-item" data-label="${o.label}">${utensilSVG(o.id)}<div>${o.label}</div></div>`).join("")}
+  </div>
+  <div class="drop-area">
+  ${objects.map(()=>`<div class="drop-slot"><small>放置物品</small></div>`).join("")}
+  </div>`;
+  bindDragAndDrop();
 }
 
 function renderMiniGame(){
