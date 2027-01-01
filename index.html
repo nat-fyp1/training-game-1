@@ -280,13 +280,11 @@ stopSpeech();activityDone=false;brewDone=false;miniGameIndex=0;
 currentMiniGames=shuffle(miniGameTypes).slice(0,2);
 showScreen("activityScreen");renderMiniGame();startProgress();
 }
-function nextMiniGame(){miniGameIndex++;renderMiniGame();}
 
 function gameHeader(title,instruction){return `<div class="task-title"><strong>${title}</strong><span class="en">${instruction}</span></div>`;}
 
 let activeDrag=null, selectedDrag=null;
 
-/* DRAG + TAP ENGINE: mouse drag (HTML5), touch drag (pointer), tap-select-then-tap-slot */
 function bindDragAndDrop(){
   const items=document.querySelectorAll(".drag-item");
   const slots=document.querySelectorAll(".drop-slot");
@@ -299,7 +297,7 @@ function bindDragAndDrop(){
       selectedDrag=item;
       items.forEach(i=>i.classList.remove("selected"));
       item.classList.add("selected");
-      slots.forEach(s=>s.classList.add("over"));
+      slots.forEach(s=>{ if(!s.classList.contains("filled")) s.classList.add("over"); });
     });
 
     item.setAttribute("draggable","true");
@@ -356,7 +354,12 @@ function bindDragAndDrop(){
 
 function placeItem(item,slot){
   if(!item || !slot || slot.classList.contains("filled"))return;
-  slot.innerHTML=item.dataset.label || "";
+
+  const iconSVG = item.querySelector("svg");
+  const caption  = item.dataset.label || "";
+
+  slot.innerHTML = (iconSVG ? iconSVG.outerHTML : "") +
+                   (caption ? `<small>${caption}</small>` : "");
   slot.classList.add("filled");
   item.classList.add("placed");
   item.classList.remove("dragging","selected");
@@ -439,34 +442,63 @@ function renderMakeTea(card){
   bindDragAndDrop();
 }
 
+function pickNextMiniGame(){
+  const last = currentMiniGames[miniGameIndex];
+  let pool = miniGameTypes.filter(t=>t!==last);
+  const type = pool[Math.floor(Math.random()*pool.length)];
+  currentMiniGames.push(type);
+  miniGameIndex = currentMiniGames.length-1;
+  renderMiniGame();
+}
+
 function renderMiniGame(){
-if(miniGameIndex>=currentMiniGames.length){activityDone=true;checkActivityEnd();return;}
-const card=document.getElementById("taskCard");
-const type=currentMiniGames[miniGameIndex];
-if(type==="serveTea")renderServeTea(card);
-if(type==="arrangeTea")renderArrangeTea(card);
-if(type==="matchDimSum")renderMatchDimSum(card);
-if(type==="makeTea")renderMakeTea(card);
-const titles={
-serveTea:"準備好茶具。請將茶具放到枱面適當位置。",
-arrangeTea:"安排飲茶枱面。將物品拖到枱面。",
-matchDimSum:"準備點心上枱。將點心放到餐碟上。",
-makeTea:"沖一壺好茶。將材料拖到茶壺旁邊。"
-};
-speak(titles[type]);
+  const card=document.getElementById("taskCard");
+
+  if(brewDone && !document.querySelector(".drag-item:not(.placed)")){
+    activityDone=true;
+    checkActivityEnd();
+    return;
+  }
+
+  if(miniGameIndex>=currentMiniGames.length){
+    currentMiniGames.push(miniGameTypes[Math.floor(Math.random()*miniGameTypes.length)]);
+    miniGameIndex=currentMiniGames.length-1;
+  }
+
+  const type=currentMiniGames[miniGameIndex];
+  if(type==="serveTea")renderServeTea(card);
+  if(type==="arrangeTea")renderArrangeTea(card);
+  if(type==="matchDimSum")renderMatchDimSum(card);
+  if(type==="makeTea")renderMakeTea(card);
+
+  const titles={
+  serveTea:"準備好茶具。請將茶具放到枱面適當位置。",
+  arrangeTea:"安排飲茶枱面。將物品拖到枱面。",
+  matchDimSum:"準備點心上枱。將點心放到餐碟上。",
+  makeTea:"沖一壺好茶。將材料拖到茶壺旁邊。"
+  };
+  speak(titles[type]);
 }
 
 function checkMiniGameProgress(){
-const total=document.querySelectorAll(".drop-slot").length;
-const filled=document.querySelectorAll(".drop-slot.filled").length;
-if(filled===total && total>0){completeMiniGame();}
+  const total=document.querySelectorAll(".drop-slot").length;
+  const filled=document.querySelectorAll(".drop-slot.filled").length;
+  if(filled===total && total>0){completeMiniGame();}
 }
 
 function completeMiniGame(){
-stopSpeech();
-const card=document.getElementById("taskCard");
-card.innerHTML=`<div class="game-complete"><h2>準備好了！</h2><p>茶樓活動繼續進行。</p><button class="primary" onclick="nextMiniGame()">繼續 Continue</button></div>`;
-speak("準備好了。");
+  stopSpeech();
+  const card=document.getElementById("taskCard");
+
+  if(brewDone){
+    activityDone=true;
+    card.innerHTML=`<div class="game-complete"><h2>準備好了！</h2><p>茶已經沖好，去揀返啱先食過嘅點心。</p><button class="primary" onclick="checkActivityEnd()">繼續 Continue</button></div>`;
+    speak("準備好了。");
+    return;
+  }
+
+  card.innerHTML=`<div class="game-complete"><h2>準備好了！</h2><p>仲有少少時間，再幫手做下一樣嘢。</p><button class="primary" onclick="pickNextMiniGame()">繼續 Continue</button></div>`;
+  speak("準備好了。");
 }
 
 function startProgress(){
