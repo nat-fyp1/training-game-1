@@ -706,3 +706,10 @@ targets.forEach(food=>{
 const card=document.createElement("div");
 card.className="food-card";
 card.innerHTML=`
+${foodSVG(food.id)}
+<div class="food-name">${food.cn}</div>
+<div class="food-en">${food.en}</div>`;
+grid.appendChild(card);
+});
+
+speak(`請
